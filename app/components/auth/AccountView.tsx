@@ -28,7 +28,7 @@ export function AccountView({ email }: Props) {
   };
 
   return (
-    <div className="min-h-dvh bg-gray-100 flex items-center justify-center p-4">
+    <div className="min-h-dvh bg-gray-100 flex items-center justify-center p-4 pt-[max(1.75rem,env(safe-area-inset-top))] md:pt-4">
       <div className="w-full max-w-sm bg-white rounded-xl shadow-sm p-6 space-y-4">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold text-gray-900">

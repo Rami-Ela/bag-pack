@@ -23,13 +23,15 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Bag Pack",
-    statusBarStyle: "default",
+    // No statusBarStyle on purpose: since iOS 26, any value makes iOS blur the top of the page.
+    // Without the tag, the status bar takes the page colour.
   },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  viewportFit: "cover",
   interactiveWidget: "resizes-content",
   themeColor: "#ffffff",
 };

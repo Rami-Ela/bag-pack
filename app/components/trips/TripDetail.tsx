@@ -155,7 +155,7 @@ export function TripDetail({
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="px-4 pt-4 pb-3 bg-white border-b border-gray-200">
+      <div className="px-4 pt-[max(1.75rem,env(safe-area-inset-top))] md:pt-4 pb-3 bg-white border-b border-gray-200">
         <div className="flex items-center gap-3 mb-3">
           <button
             onClick={onBack}

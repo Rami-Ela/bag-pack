@@ -76,7 +76,7 @@ export function TemplateEditor({
   };
 
   return (
-    <div className="min-h-dvh bg-gray-100 p-4">
+    <div className="min-h-dvh bg-gray-100 p-4 pt-[max(1.75rem,env(safe-area-inset-top))] md:pt-4">
       <form onSubmit={handleSubmit} className="max-w-xl mx-auto space-y-4">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold text-gray-900">
