@@ -4,23 +4,25 @@ import { useMessages, useTranslations } from 'next-intl';
 import { Ellipsis } from 'lucide-react';
 import { Item } from '@/app/types/trips';
 import { CheckIcon } from './CheckIcon';
+import { SwipeToDelete } from './SwipeToDelete';
 
 interface Props {
   item: Item;
   tab: 'packing' | 'return';
   onToggle: () => void;
   onEdit: () => void;
+  onDelete: () => void;
   onUpdateQuantity: (quantity: number) => void;
 }
 
-export function ItemRow({ item, tab, onToggle, onEdit, onUpdateQuantity }: Props) {
+export function ItemRow({ item, tab, onToggle, onEdit, onDelete, onUpdateQuantity }: Props) {
   const checked = tab === 'packing' ? item.packed : item.broughtBack;
   const t = useTranslations('itemRow');
   const messages = useMessages();
   const presets = (messages?.presets ?? {}) as Record<string, string>;
   const displayName = presets[item.name] ?? item.name;
 
-  return (
+  const card = (
     <div
       data-item-id={item.id}
       className="w-full flex items-center gap-3 bg-white px-4 py-4 rounded-xl border border-gray-200 transition-colors text-left"
@@ -84,4 +86,7 @@ export function ItemRow({ item, tab, onToggle, onEdit, onUpdateQuantity }: Props
       )}
     </div>
   );
+
+  // Deleting is only offered while packing, like the other item actions.
+  return tab === 'packing' ? <SwipeToDelete deleteLabel={t('delete')} onDelete={onDelete}>{card}</SwipeToDelete> : card;
 }

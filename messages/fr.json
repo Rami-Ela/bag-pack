@@ -196,7 +196,8 @@
   "itemRow": {
     "edit": "Modifier",
     "increase": "Ajouter un",
-    "decrease": "Retirer un"
+    "decrease": "Retirer un",
+    "delete": "Supprimer"
   },
   "itemEditDialog": {
     "title": "Modifier l'élément",
