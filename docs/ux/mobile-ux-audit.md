@@ -107,6 +107,8 @@ It always opens on Packing. For an ongoing or finished trip, Return is probably 
 
 Suggestion: a bottom tab bar (Trips, Templates, Account) for a more native feel.
 
+Done (2026-12-20): below md, a bottom tab bar (`AppTabBar`: Voyages, Modèles, Compte) replaces the header links and the "Retour" links on the three top-level screens; the open trip and the template editor leave it out, as screens that are a task. From md up nothing changes. In the template editor, Save sits in a bar stuck to the bottom of the screen, with the save error above it, and Delete stays in the form. Cancel asks for confirmation when the draft differs from what was loaded. The template grid of the creation form marks the selected template with `aria-pressed` and shows a line explaining that a second tap starts from an empty list. Not done: leaving the editor through the browser back gesture still drops changes without warning.
+
 ### 14. Visual inconsistencies
 
 - Some icons are characters (←, ✕, ▸) while `lucide-react` is used elsewhere.

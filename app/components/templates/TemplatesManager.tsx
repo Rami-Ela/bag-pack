@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { Category, Template } from "@/app/types/trips";
 import { fetchJson, sendJson } from "@/lib/fetch-json";
 import { TemplateEditor, TemplateDraft } from "./TemplateEditor";
+import { AppTabBar } from "@/app/components/nav/AppTabBar";
 
 const TEMPLATES_KEY = ["templates"] as const;
 
@@ -73,11 +74,14 @@ export function TemplatesManager() {
   }
 
   return (
-    <div className="min-h-dvh bg-gray-100 p-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4">
-      <div className="max-w-xl mx-auto space-y-4">
+    <div className="min-h-dvh bg-gray-100 flex flex-col">
+      <div className="flex-1 w-full max-w-xl mx-auto space-y-4 p-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold text-gray-900">{t("title")}</h1>
-          <Link href="/" className="text-sm text-blue-600 hover:underline">
+          <Link
+            href="/"
+            className="hidden md:inline text-sm text-blue-600 hover:underline"
+          >
             {t("back")}
           </Link>
         </div>
@@ -114,6 +118,7 @@ export function TemplatesManager() {
           ))}
         </ul>
       </div>
+      <AppTabBar />
     </div>
   );
 }

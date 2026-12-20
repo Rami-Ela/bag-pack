@@ -18,6 +18,24 @@ const toRow = (item: TemplateItem): Row => ({ ...item, key: nextRowKey++ });
 const emptyRow = () =>
   toRow({ name: "", categoryId: null, quantity: 1, perDay: false });
 
+const toDraft = (
+  name: string,
+  emoji: string,
+  items: TemplateItem[],
+): TemplateDraft => ({
+  name: name.trim(),
+  emoji,
+  // Blank rows are leftovers of "add item", not meaningful items.
+  items: items
+    .filter((item) => item.name.trim())
+    .map(({ name, categoryId, quantity, perDay }) => ({
+      name: name.trim(),
+      categoryId,
+      quantity,
+      perDay,
+    })),
+});
+
 interface Props {
   initial: Template | null;
   categories: Category[];
@@ -52,6 +70,24 @@ export function TemplateEditor({
     initial ? initial.items.map(toRow) : [emptyRow()],
   );
 
+  // What Cancel would throw away is compared against this snapshot.
+  const [initialSnapshot] = useState(() =>
+    JSON.stringify(
+      toDraft(
+        initial?.name ?? "",
+        initial?.emoji ?? TEMPLATE_EMOJIS[0],
+        initial?.items ?? [],
+      ),
+    ),
+  );
+  const draft = toDraft(name, emoji, rows);
+  const isDirty = JSON.stringify(draft) !== initialSnapshot;
+
+  const handleCancel = () => {
+    if (isDirty && !window.confirm(t("discardConfirm"))) return;
+    onCancel();
+  };
+
   const updateRow = (key: number, patch: Partial<TemplateItem>) =>
     setRows((prev) =>
       prev.map((row) => (row.key === key ? { ...row, ...patch } : row)),
@@ -59,24 +95,12 @@ export function TemplateEditor({
 
   const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!name.trim()) return;
-    onSave({
-      name: name.trim(),
-      emoji,
-      // Blank rows are leftovers of "add item", not meaningful items.
-      items: rows
-        .filter((row) => row.name.trim())
-        .map(({ name, categoryId, quantity, perDay }) => ({
-          name: name.trim(),
-          categoryId,
-          quantity,
-          perDay,
-        })),
-    });
+    if (!draft.name) return;
+    onSave(draft);
   };
 
   return (
-    <div className="min-h-dvh bg-gray-100 p-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4">
+    <div className="min-h-dvh bg-gray-100 px-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4">
       <form onSubmit={handleSubmit} className="max-w-xl mx-auto space-y-4">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold text-gray-900">
@@ -84,7 +108,7 @@ export function TemplateEditor({
           </h1>
           <button
             type="button"
-            onClick={onCancel}
+            onClick={handleCancel}
             className="text-sm text-blue-600 hover:underline"
           >
             {t("cancel")}
@@ -213,15 +237,6 @@ export function TemplateEditor({
           </button>
         </section>
 
-        {hasError && <p className="text-sm text-red-600">{t("saveError")}</p>}
-
-        <button
-          type="submit"
-          disabled={isSaving}
-          className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white text-sm font-medium rounded-lg transition-colors"
-        >
-          {t("save")}
-        </button>
         {onDelete && (
           <button
             type="button"
@@ -231,6 +246,22 @@ export function TemplateEditor({
             {t("delete")}
           </button>
         )}
+
+        {/* Stays in view over a long item list, and above the keyboard while typing. */}
+        <div className="sticky bottom-0 -mx-4 px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))] bg-gray-100 border-t border-gray-200 space-y-2">
+          {hasError && (
+            <p role="alert" className="text-sm text-red-600">
+              {t("saveError")}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={isSaving}
+            className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white text-base font-medium rounded-xl transition-colors"
+          >
+            {t("save")}
+          </button>
+        </div>
       </form>
     </div>
   );

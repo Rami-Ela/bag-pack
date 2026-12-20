@@ -26,22 +26,28 @@ export function TemplatePicker({ templates, value, onChange }: Props) {
   }
 
   return (
-    <div className="grid grid-cols-3 gap-1.5">
-      {templates.map((template) => (
-        <button
-          key={template.id}
-          type="button"
-          onClick={() => onChange(value === template.id ? null : template.id)}
-          className={`flex flex-col items-center gap-0.5 py-2 px-1 rounded-lg border text-xs font-medium transition-colors ${
-            value === template.id
-              ? "bg-blue-50 border-blue-400 text-blue-700"
-              : "bg-white border-gray-200 text-gray-500"
-          }`}
-        >
-          <span className="text-lg leading-none">{template.emoji}</span>
-          <span className="w-full truncate text-center">{template.name}</span>
-        </button>
-      ))}
+    <div className="space-y-1">
+      <div className="grid grid-cols-3 gap-1.5">
+        {templates.map((template) => (
+          <button
+            key={template.id}
+            type="button"
+            onClick={() => onChange(value === template.id ? null : template.id)}
+            aria-pressed={value === template.id}
+            className={`flex flex-col items-center gap-0.5 py-2 px-1 rounded-lg border text-xs font-medium transition-colors ${
+              value === template.id
+                ? "bg-blue-50 border-blue-400 text-blue-700"
+                : "bg-white border-gray-200 text-gray-500"
+            }`}
+          >
+            <span className="text-lg leading-none">{template.emoji}</span>
+            <span className="w-full truncate text-center">{template.name}</span>
+          </button>
+        ))}
+      </div>
+      {value && (
+        <p className="pl-1 text-xs text-gray-500">{t("deselectHint")}</p>
+      )}
     </div>
   );
 }

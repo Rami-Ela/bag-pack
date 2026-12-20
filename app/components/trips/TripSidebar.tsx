@@ -9,6 +9,7 @@ import { CreateTripVars } from "@/app/hooks/useTripMutations";
 import { CreateTripForm } from "./CreateTripForm";
 import { TripCard } from "./TripCard";
 import { BottomSheet } from "@/app/components/ui/bottom-sheet";
+import { AppTabBar } from "@/app/components/nav/AppTabBar";
 import { groupTripsByStatus, localToday } from "@/lib/trips/status";
 
 // "loading" and "error" only when there is no list to show yet: a failed background
@@ -52,7 +53,8 @@ export function TripSidebar({
       <div className="p-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4 border-b border-gray-200 bg-white">
         <div className="flex items-center justify-between">
           <h1 className="text-xl font-bold text-gray-900">{t("title")}</h1>
-          <div className="flex gap-3">
+          {/* On mobile the tab bar takes over these links. */}
+          <div className="hidden md:flex gap-3">
             <Link
               href="/templates"
               className="text-sm text-gray-500 hover:text-gray-900"
@@ -125,7 +127,7 @@ export function TripSidebar({
       </nav>
 
       {/* At the bottom, within thumb reach; the list is what the screen opens on. */}
-      <div className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] md:pb-4 bg-white border-t border-gray-200">
+      <div className="p-4 bg-white border-t border-gray-200">
         <button
           type="button"
           onClick={() => setIsCreating(true)}
@@ -135,6 +137,8 @@ export function TripSidebar({
           {t("newTrip")}
         </button>
       </div>
+
+      <AppTabBar />
 
       <BottomSheet
         open={isCreating}

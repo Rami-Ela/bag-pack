@@ -74,7 +74,8 @@
     "submit": "Créer le voyage"
   },
   "templatePicker": {
-    "empty": "Aucun modèle : créez-en un pour préremplir vos voyages"
+    "empty": "Aucun modèle : créez-en un pour préremplir vos voyages",
+    "deselectHint": "Touchez à nouveau le modèle pour partir d'une liste vide."
   },
   "templates": {
     "title": "Mes modèles",
@@ -97,7 +98,8 @@
     "save": "Enregistrer",
     "delete": "Supprimer le modèle",
     "confirmDelete": "Supprimer le modèle « {name} » ? Les voyages déjà créés ne sont pas modifiés.",
-    "saveError": "L'enregistrement a échoué, réessayez."
+    "saveError": "L'enregistrement a échoué, réessayez.",
+    "discardConfirm": "Abandonner les modifications non enregistrées ?"
   },
   "tripCard": {
     "itemCount": "{count, plural, =0 {Aucun élément} =1 {1 élément} other {# éléments}}"
@@ -217,5 +219,11 @@
     "placeholder": "Ajouter des dates",
     "clear": "Effacer",
     "confirm": "Valider"
+  },
+  "tabBar": {
+    "label": "Navigation principale",
+    "trips": "Voyages",
+    "templates": "Modèles",
+    "account": "Compte"
   }
 }
