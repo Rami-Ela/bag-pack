@@ -227,7 +227,8 @@
     "label": "Navigation principale",
     "trips": "Voyages",
     "templates": "Modèles",
-    "account": "Compte"
+    "account": "Compte",
+    "loading": "Chargement"
   },
   "theme": {
     "title": "Apparence",
