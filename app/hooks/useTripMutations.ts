@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Item, Trip } from "@/app/types/trips";
+import { Category, Item, Trip } from "@/app/types/trips";
 import { TRIPS_KEY } from "@/app/hooks/useTrips";
 import { tripPath } from "@/lib/trips/paths";
 import {
@@ -115,6 +115,11 @@ export function useTripMutations() {
                   quantity: vars.quantity,
                   packed: false,
                   broughtBack: false,
+                  // Shown in its category group right away, not in "Other" until the refetch
+                  category:
+                    queryClient
+                      .getQueryData<Category[]>(["categories"])
+                      ?.find((c) => c.id === vars.categoryId) ?? null,
                 },
               ],
             }

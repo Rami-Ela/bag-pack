@@ -1,10 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMessages, useTranslations } from "next-intl";
 import { Category } from "@/app/types/trips";
 import { Button } from "@/components/ui/button";
-import { ChevronDownIcon } from "lucide-react";
 
 interface Props {
   categories: Category[];
@@ -14,87 +13,90 @@ interface Props {
     categoryId: string | null;
   }) => void;
   isPending: boolean;
+  onTypingChange?: (typing: boolean) => void;
 }
 
-export function AddItemForm({ categories, onSubmit, isPending }: Props) {
+// Form tuned for adding items in a row on mobile: the keyboard stays open and the
+// category sticks between items. Quantity is adjusted afterwards on the item row.
+export function AddItemForm({
+  categories,
+  onSubmit,
+  isPending,
+  onTypingChange,
+}: Props) {
   const t = useTranslations("addItemForm");
   const messages = useMessages();
   const categoryTranslations = (messages?.categories ?? {}) as Record<
     string,
     string
   >;
+  const inputRef = useRef<HTMLInputElement>(null);
   const [name, setName] = useState("");
-  const [quantity, setQuantity] = useState(1);
   const [categoryId, setCategoryId] = useState<string | null>(null);
+
+  // Keeps focus (and the mobile keyboard) on the input when a chip or the submit button is
+  // tapped. It has to be mousedown: after a tap the browser still fires mousedown, which moves
+  // focus, even when pointerdown was prevented.
+  const keepInputFocus = (e: React.MouseEvent) => e.preventDefault();
 
   const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!name.trim()) return;
-    onSubmit({ name, quantity, categoryId });
+    const trimmed = name.trim();
+    if (!trimmed) return;
+    onSubmit({ name: trimmed, quantity: 1, categoryId });
     setName("");
-    setQuantity(1);
-    setCategoryId(null);
+    inputRef.current?.focus();
   };
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+      {/* Chips instead of a select: one tap to switch, a second tap to clear, and the
+          keyboard stays open because the chips never take focus from the input */}
+      <div
+        role="group"
+        aria-label={t("categoryPlaceholder")}
+        className="-mx-4 px-4 flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        {categories.map((cat) => {
+          const selected = cat.id === categoryId;
+          return (
+            <button
+              key={cat.id}
+              type="button"
+              aria-pressed={selected}
+              onMouseDown={keepInputFocus}
+              onClick={() => setCategoryId(selected ? null : cat.id)}
+              className={`shrink-0 h-9 px-3 rounded-full border text-sm whitespace-nowrap transition-colors ${
+                selected
+                  ? "bg-blue-600 border-blue-600 text-white"
+                  : "bg-white border-gray-300 text-gray-700"
+              }`}
+            >
+              {categoryTranslations[cat.name] ?? cat.name}
+            </button>
+          );
+        })}
+      </div>
       <div className="flex gap-2">
         <input
+          ref={inputRef}
           type="text"
           value={name}
           onChange={(e) => setName(e.target.value)}
           placeholder={t("placeholder")}
-          className="flex-1 px-4 py-3 border border-gray-300 rounded-xl text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500"
+          enterKeyHint="enter"
+          autoComplete="off"
+          onFocus={() => onTypingChange?.(true)}
+          onBlur={() => onTypingChange?.(false)}
+          className="flex-1 min-w-0 h-12 px-4 border border-gray-300 rounded-xl text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500"
           required
         />
-        <div className="flex items-center border border-gray-300 rounded-xl overflow-hidden">
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-            className="px-3 py-3 rounded-none text-lg leading-none"
-          >
-            −
-          </Button>
-          <span className="w-8 text-center text-gray-900 font-medium select-none">
-            {quantity}
-          </span>
-          <Button
-            type="button"
-            variant="ghost"
-            onClick={() => setQuantity((q) => q + 1)}
-            className="px-3 py-3 rounded-none text-lg leading-none"
-          >
-            +
-          </Button>
-        </div>
-      </div>
-      <div className="flex gap-2">
-        <div className="relative flex-1 min-w-0">
-          <select
-            value={categoryId ?? ""}
-            onChange={(e) => setCategoryId(e.target.value || null)}
-            aria-label={t("categoryPlaceholder")}
-            className={`w-full h-12 pl-4 pr-10 appearance-none bg-white border border-gray-300 rounded-xl text-base focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-              categoryId ? "text-gray-900" : "text-gray-500"
-            }`}
-          >
-            <option value="">{t("categoryPlaceholder")}</option>
-            {categories.map((cat) => (
-              <option key={cat.id} value={cat.id}>
-                {categoryTranslations[cat.name] ?? cat.name}
-              </option>
-            ))}
-          </select>
-          <ChevronDownIcon
-            aria-hidden
-            className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 size-5 text-gray-500"
-          />
-        </div>
         <Button
           type="submit"
           disabled={isPending}
-          className="w-12 h-12 text-2xl font-medium rounded-xl"
+          aria-label={t("submit")}
+          onMouseDown={keepInputFocus}
+          className="w-12 h-12 shrink-0 text-2xl font-medium rounded-xl"
         >
           +
         </Button>

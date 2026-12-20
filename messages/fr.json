@@ -116,7 +116,8 @@
   },
   "addItemForm": {
     "placeholder": "Ajouter un élément…",
-    "categoryPlaceholder": "Catégorie"
+    "categoryPlaceholder": "Catégorie",
+    "submit": "Ajouter"
   },
   "categories": {
     "Clothing": "Vêtements",

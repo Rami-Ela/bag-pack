@@ -33,6 +33,8 @@ In `app/components/trips/AddItemForm.tsx`:
 
 Suggestions: keep the focus after submit, keep the last category, set `enterKeyHint`, suggest names from items already entered, and show a single line by default.
 
+Done (2026-12-20): focus kept after submit, last category kept, `enterKeyHint` set, single-line form (name, category, button). Quantity left the form and is adjusted on the item row. Not done: name suggestions.
+
 ### 4. Items cannot be edited
 
 The item `PATCH` endpoint only accepts the quantity (`app/api/trips/[tripId]/items/[itemId]/route.ts:15`). A typo or a wrong category means deleting the item and creating it again.

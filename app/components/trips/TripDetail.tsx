@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMessages, useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
 import { Category, Item, Trip } from "@/app/types/trips";
@@ -124,6 +124,23 @@ export function TripDetail({
     string
   >;
   const [tab, setTab] = useState<"packing" | "return">("packing");
+  // While the add-item input has focus, the keyboard leaves little height: on mobile the
+  // header keeps only the title row (no dates, tabs or gauge) so the list stays visible.
+  const [isTyping, setIsTyping] = useState(false);
+  const hiddenWhileTyping = isTyping ? "max-md:hidden" : "";
+
+  // After an add, bring the new item into view. It is appended last to trip.items,
+  // whatever category group it is rendered in.
+  const listRef = useRef<HTMLDivElement>(null);
+  const scrollToAddedItem = useRef(false);
+  const lastItemId = trip.items.at(-1)?.id;
+  useEffect(() => {
+    if (!scrollToAddedItem.current || !lastItemId) return;
+    scrollToAddedItem.current = false;
+    listRef.current
+      ?.querySelector(`[data-item-id="${CSS.escape(lastItemId)}"]`)
+      ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [lastItemId]);
 
   const visibleItems =
     tab === "return" ? trip.items.filter((i) => i.packed) : trip.items;
@@ -155,8 +172,10 @@ export function TripDetail({
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="px-4 pt-[max(1.75rem,env(safe-area-inset-top))] md:pt-4 pb-3 bg-white border-b border-gray-200">
-        <div className="flex items-center gap-3 mb-3">
+      <div className="px-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4 pb-3 bg-white border-b border-gray-200">
+        <div
+          className={`flex items-center gap-3 mb-3 ${isTyping ? "max-md:mb-0" : ""}`}
+        >
           <button
             onClick={onBack}
             className="md:hidden flex items-center justify-center w-9 h-9 rounded-full hover:bg-gray-100 text-gray-500 transition-colors text-lg"
@@ -181,7 +200,7 @@ export function TripDetail({
           </button>
         </div>
 
-        <div className="grid grid-cols-2 gap-2 mb-3">
+        <div className={`grid grid-cols-2 gap-2 mb-3 ${hiddenWhileTyping}`}>
           <div className="flex flex-col">
             <span className="text-xs text-gray-500 mb-1 pl-1">
               {t("startDate")}
@@ -206,7 +225,7 @@ export function TripDetail({
         </div>
 
         {/* Tabs */}
-        <div className="flex bg-gray-100 rounded-xl p-1">
+        <div className={`flex bg-gray-100 rounded-xl p-1 ${hiddenWhileTyping}`}>
           <button
             onClick={() => setTab("packing")}
             className={`flex-1 py-2 text-sm font-medium rounded-lg transition-colors ${
@@ -230,24 +249,29 @@ export function TripDetail({
         </div>
 
         {progress.total > 0 && (
-          <ProgressGauge
-            // Fresh state per trip and tab, so switching never triggers confetti
-            key={`${trip.id}-${tab}`}
-            done={progress.done}
-            total={progress.total}
-            label={t(
-              tab === "packing" ? "packingProgress" : "returnProgress",
-              progress,
-            )}
-            completeLabel={t(
-              tab === "packing" ? "packingComplete" : "returnComplete",
-            )}
-          />
+          <div className={hiddenWhileTyping}>
+            <ProgressGauge
+              // Fresh state per trip and tab, so switching never triggers confetti
+              key={`${trip.id}-${tab}`}
+              done={progress.done}
+              total={progress.total}
+              label={t(
+                tab === "packing" ? "packingProgress" : "returnProgress",
+                progress,
+              )}
+              completeLabel={t(
+                tab === "packing" ? "packingComplete" : "returnComplete",
+              )}
+            />
+          </div>
         )}
       </div>
 
       {/* Items list */}
-      <div className="flex-1 overflow-y-auto p-4 bg-gray-50 space-y-4">
+      <div
+        ref={listRef}
+        className="flex-1 overflow-y-auto p-4 bg-gray-50 space-y-4"
+      >
         {isEmpty ? (
           <p className="text-center text-gray-400 mt-16 text-sm">
             {trip.items.length === 0 ? t("noItems") : t("noPackedItems")}
@@ -286,8 +310,12 @@ export function TripDetail({
         <div className="p-4 bg-white border-t border-gray-200">
           <AddItemForm
             categories={categories}
-            onSubmit={onAddItem}
+            onSubmit={(vars) => {
+              scrollToAddedItem.current = true;
+              onAddItem(vars);
+            }}
             isPending={addItemPending}
+            onTypingChange={setIsTyping}
           />
         </div>
       )}

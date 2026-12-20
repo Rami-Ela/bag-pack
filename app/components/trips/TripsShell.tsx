@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Template } from "@/app/types/trips";
 import { useTrips } from "@/app/hooks/useTrips";
 import { useTripMutations } from "@/app/hooks/useTripMutations";
+import { useVisualViewportHeight } from "@/app/hooks/useVisualViewportHeight";
 import { TripSidebar } from "@/app/components/trips/TripSidebar";
 import { UndoDeleteToast } from "@/app/components/trips/UndoDeleteToast";
 import { fetchJson } from "@/lib/fetch-json";
@@ -20,9 +21,13 @@ export function TripsShell({ children }: { children: React.ReactNode }) {
   });
 
   const { createTripMutation } = useTripMutations();
+  const viewportHeight = useVisualViewportHeight();
 
   return (
-    <div className="h-dvh bg-gray-100 flex overflow-hidden">
+    <div
+      className="h-dvh bg-gray-100 flex overflow-hidden"
+      style={viewportHeight ? { height: viewportHeight } : undefined}
+    >
       <aside
         className={`
           w-full md:w-80 md:flex md:flex-col md:border-r md:border-gray-200 bg-white shrink-0
