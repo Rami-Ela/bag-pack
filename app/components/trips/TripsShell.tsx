@@ -6,6 +6,7 @@ import { Template } from "@/app/types/trips";
 import { useTrips } from "@/app/hooks/useTrips";
 import { useTripMutations } from "@/app/hooks/useTripMutations";
 import { TripSidebar } from "@/app/components/trips/TripSidebar";
+import { UndoDeleteToast } from "@/app/components/trips/UndoDeleteToast";
 import { fetchJson } from "@/lib/fetch-json";
 
 // On mobile the list and the open trip are separate screens, picked by the URL; from md up they sit side by side.
@@ -18,7 +19,7 @@ export function TripsShell({ children }: { children: React.ReactNode }) {
     queryFn: () => fetchJson<Template[]>("/api/templates"),
   });
 
-  const { createTripMutation, deleteTripMutation } = useTripMutations();
+  const { createTripMutation } = useTripMutations();
 
   return (
     <div className="h-dvh bg-gray-100 flex overflow-hidden">
@@ -34,7 +35,6 @@ export function TripsShell({ children }: { children: React.ReactNode }) {
           selectedTripId={tripId}
           onCreateTrip={(vars) => createTripMutation.mutate(vars)}
           createTripPending={createTripMutation.isPending}
-          onDeleteTrip={(trip) => deleteTripMutation.mutate(trip)}
         />
       </aside>
 
@@ -43,6 +43,8 @@ export function TripsShell({ children }: { children: React.ReactNode }) {
       >
         {children}
       </main>
+
+      <UndoDeleteToast />
     </div>
   );
 }

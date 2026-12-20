@@ -111,7 +111,8 @@
     "packingProgress": "{done} / {total} emballés",
     "returnProgress": "{done} / {total} rapportés",
     "packingComplete": "🎉 Tout est prêt, bon voyage !",
-    "returnComplete": "🏠 Ton sac est fait, bon retour !"
+    "returnComplete": "🏠 Ton sac est fait, bon retour !",
+    "deleteTrip": "Supprimer le voyage"
   },
   "addItemForm": {
     "placeholder": "Ajouter un élément…",
@@ -181,5 +182,10 @@
     "Towel": "Serviette",
     "Book": "Livre",
     "Athletic wear": "Vêtements de sport"
+  },
+  "undoDelete": {
+    "tripDeleted": "« {name} » supprimé",
+    "itemDeleted": "« {name} » supprimé",
+    "undo": "Annuler"
   }
 }

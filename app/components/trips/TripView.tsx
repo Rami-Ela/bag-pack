@@ -6,6 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Category } from "@/app/types/trips";
 import { useTrips } from "@/app/hooks/useTrips";
 import { useTripMutations } from "@/app/hooks/useTripMutations";
+import { useDeferredDeletion } from "@/app/hooks/useDeferredDeletion";
 import { TripDetail } from "@/app/components/trips/TripDetail";
 import {
   resolveTripId,
@@ -26,9 +27,9 @@ export function TripView({ tripId }: { tripId: string }) {
     togglePackedMutation,
     toggleBroughtBackMutation,
     updateTripDatesMutation,
-    deleteItemMutation,
     updateQuantityMutation,
   } = useTripMutations();
+  const { deleteTrip, deleteItem } = useDeferredDeletion();
 
   const id = resolveTripId(tripId);
   const trip = trips?.find((t) => t.id === id);
@@ -56,9 +57,12 @@ export function TripView({ tripId }: { tripId: string }) {
       onToggleBroughtBack={(item) =>
         toggleBroughtBackMutation.mutate({ tripId: trip.id, item })
       }
-      onDeleteItem={(item) =>
-        deleteItemMutation.mutate({ tripId: trip.id, item })
-      }
+      onDeleteItem={(item) => deleteItem(trip.id, item)}
+      onDeleteTrip={() => {
+        // Leave through history first, so the system back button does not return to the deleted trip.
+        backToList();
+        deleteTrip(trip);
+      }}
       onUpdateQuantity={(item, quantity) =>
         updateQuantityMutation.mutate({ tripId: trip.id, item, quantity })
       }

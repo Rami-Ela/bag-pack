@@ -14,7 +14,6 @@ interface Props {
   selectedTripId: string | null | undefined;
   onCreateTrip: (vars: CreateTripVars) => void;
   createTripPending: boolean;
-  onDeleteTrip: (trip: Trip) => void;
 }
 
 export function TripSidebar({
@@ -23,7 +22,6 @@ export function TripSidebar({
   selectedTripId,
   onCreateTrip,
   createTripPending,
-  onDeleteTrip,
 }: Props) {
   const t = useTranslations("sidebar");
   const { ongoing, upcoming, past } = groupTripsByStatus(trips, localToday());
@@ -34,7 +32,6 @@ export function TripSidebar({
         key={trip.id}
         trip={trip}
         isSelected={selectedTripId === trip.id}
-        onDelete={() => onDeleteTrip(trip)}
       />
     ));
 

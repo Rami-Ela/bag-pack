@@ -9,15 +9,14 @@ import { markOpenedFromList } from './trip-navigation';
 interface Props {
   trip: Trip;
   isSelected: boolean;
-  onDelete: () => void;
 }
 
-export function TripCard({ trip, isSelected, onDelete }: Props) {
+export function TripCard({ trip, isSelected }: Props) {
   const t = useTranslations('tripCard');
 
   return (
     <div
-      className={`flex items-center gap-1 rounded-xl mb-2 border transition-colors ${
+      className={`flex items-center rounded-xl mb-2 border transition-colors ${
         isSelected ? 'bg-blue-50 border-blue-200' : 'bg-white border-gray-200'
       }`}
     >
@@ -50,12 +49,6 @@ export function TripCard({ trip, isSelected, onDelete }: Props) {
           {t('itemCount', { count: trip.items?.length ?? 0 })}
         </p>
       </Link>
-      <button
-        onClick={onDelete}
-        className="px-4 py-4 text-gray-300 hover:text-red-500 active:text-red-600 transition-colors text-lg"
-      >
-        ✕
-      </button>
     </div>
   );
 }

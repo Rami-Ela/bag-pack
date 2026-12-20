@@ -19,6 +19,7 @@ export type CreateTripVars = {
 };
 
 // Leaving a trip that disappears (deleted, failed creation) is handled by TripView.
+// Deletions go through useDeferredDeletion, which leaves time to undo them.
 export function useTripMutations() {
   const queryClient = useQueryClient();
   const router = useRouter();
@@ -186,28 +187,6 @@ export function useTripMutations() {
     ),
   });
 
-  const deleteTripMutation = useMutation({
-    mutationFn: (trip: Trip) =>
-      fetch(`/api/trips/${trip.id}`, { method: "DELETE" }),
-    ...optimistic(TRIPS_KEY, (trips, trip: Trip) =>
-      trips.filter((t) => t.id !== trip.id),
-    ),
-  });
-
-  const deleteItemMutation = useMutation({
-    mutationFn: (vars: { tripId: string; item: Item }) =>
-      fetch(`/api/trips/${vars.tripId}/items/${vars.item.id}`, {
-        method: "DELETE",
-      }),
-    ...optimistic(TRIPS_KEY, (trips, { tripId, item }) =>
-      trips.map((t) =>
-        t.id === tripId
-          ? { ...t, items: t.items.filter((i) => i.id !== item.id) }
-          : t,
-      ),
-    ),
-  });
-
   const updateQuantityMutation = useMutation({
     mutationFn: (vars: { tripId: string; item: Item; quantity: number }) =>
       fetch(`/api/trips/${vars.tripId}/items/${vars.item.id}`, {
@@ -235,8 +214,6 @@ export function useTripMutations() {
     togglePackedMutation,
     toggleBroughtBackMutation,
     updateTripDatesMutation,
-    deleteTripMutation,
-    deleteItemMutation,
     updateQuantityMutation,
   };
 }

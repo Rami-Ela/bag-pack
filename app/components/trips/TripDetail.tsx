@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useMessages, useTranslations } from "next-intl";
+import { Trash2 } from "lucide-react";
 import { Category, Item, Trip } from "@/app/types/trips";
 import { ItemRow } from "./ItemRow";
 import { AddItemForm } from "./AddItemForm";
@@ -95,6 +96,7 @@ interface Props {
   onTogglePacked: (item: Item) => void;
   onToggleBroughtBack: (item: Item) => void;
   onDeleteItem: (item: Item) => void;
+  onDeleteTrip: () => void;
   onUpdateQuantity: (item: Item, quantity: number) => void;
   onUpdateDates: (dates: {
     startDate: string | null;
@@ -111,6 +113,7 @@ export function TripDetail({
   onTogglePacked,
   onToggleBroughtBack,
   onDeleteItem,
+  onDeleteTrip,
   onUpdateQuantity,
   onUpdateDates,
 }: Props) {
@@ -160,7 +163,7 @@ export function TripDetail({
           >
             ←
           </button>
-          <div>
+          <div className="flex-1 min-w-0">
             <h2 className="text-xl font-bold text-gray-900 leading-tight">
               {trip.name}
             </h2>
@@ -168,6 +171,14 @@ export function TripDetail({
               <p className="text-sm text-gray-500">📍 {trip.destination}</p>
             )}
           </div>
+          <button
+            onClick={onDeleteTrip}
+            aria-label={t("deleteTrip")}
+            title={t("deleteTrip")}
+            className="shrink-0 flex items-center justify-center w-11 h-11 -mr-2 rounded-full text-red-500 hover:text-red-600 hover:bg-red-50 active:text-red-700 active:bg-red-50 transition-colors"
+          >
+            <Trash2 className="w-5 h-5" />
+          </button>
         </div>
 
         <div className="grid grid-cols-2 gap-2 mb-3">
