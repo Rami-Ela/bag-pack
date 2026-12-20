@@ -1,0 +1,109 @@
+# Mobile UX audit
+
+Status: observations only, nothing implemented (2026-12-20)
+
+Friction points for mobile use of the app. They come from reading the code (commit `93ca072`), not from a test session on a device: check them on a real phone before acting. File references point to that commit.
+
+## High priority: felt on every use
+
+### 1. Navigation is not in the URL
+
+Switching between the list and the trip detail only depends on the `selectedTrip` state (`app/components/trips/TripsApp.tsx:15`). Consequences:
+
+- The Android back button or the iOS back swipe leaves the app or goes to the previous page instead of returning to the list.
+- Reloading loses the open trip.
+- The `?trip=` link of reminder notifications is a workaround for this same gap.
+
+Suggestion: a `/trips/[id]` route fixes all three.
+
+### 2. One-tap deletion, with no confirmation or undo
+
+- The ✕ on a trip card deletes the trip and all its items (`app/components/trips/TripCard.tsx:45`).
+- The ✕ on an item is 32px wide and sits right next to the `+` quantity button (`app/components/trips/ItemRow.tsx:68`), so a thumb easily hits the wrong one.
+
+Suggestion: an "Undo" toast rather than a confirmation dialog, and trip deletion moved into a menu on the detail screen.
+
+### 3. Adding several items in a row is slow
+
+In `app/components/trips/AddItemForm.tsx`:
+
+- Tapping the `+` button takes focus away from the input, so the keyboard closes after every item.
+- The category resets after each item: adding 6 toiletries means picking "Toiletries" 6 times.
+- The form takes two lines (name and quantity, then category and button), which eats height while the keyboard is open.
+
+Suggestions: keep the focus after submit, keep the last category, set `enterKeyHint`, suggest names from items already entered, and show a single line by default.
+
+### 4. Items cannot be edited
+
+The item `PATCH` endpoint only accepts the quantity (`app/api/trips/[tripId]/items/[itemId]/route.ts:15`). A typo or a wrong category means deleting the item and creating it again.
+
+### 5. Screens open on forms instead of content
+
+- Home: the trip creation form (name, destination, template grid, two dates, button) is always shown above the list (`app/components/trips/TripSidebar.tsx:64`). With a few templates it takes half the screen.
+- Detail: the header stacks title, two date pickers, tabs and the progress gauge, with the add form below the list. Little room is left for the list itself, which is the point of the screen.
+
+Suggestion: a "New trip" button opening a bottom sheet where only the name is required, and dates shown as a subtitle that opens an editor on tap.
+
+### 6. iOS zooms in on input focus
+
+Safari iOS zooms on any input under 16px, including in the installed app. These inputs use `text-sm` (14px):
+
+- trip creation (`app/components/trips/CreateTripForm.tsx:48`);
+- login and signup (`app/components/auth/AuthForm.tsx:10`);
+- account (`app/components/auth/AccountView.tsx:11`);
+- template editor (`app/components/templates/TemplateEditor.tsx:14`).
+
+This is the cheapest fix of the list.
+
+## Medium priority
+
+### 7. Touch targets are too small
+
+The quantity `−`/`+` buttons are 28px and almost touching (`app/components/trips/ItemRow.tsx:52`); Apple recommends at least 44px. Option: a clean row (checkbox, name, "×2") with the quantity set in a sheet opened by a long press or a tap on the name.
+
+### 8. No loading or error feedback
+
+- While trips load, the list shows "No trips yet", because `trips` defaults to `[]` (`app/components/trips/TripSidebar.tsx:72`).
+- When an optimistic update fails, it is rolled back without any message: an item disappears or unchecks itself.
+
+### 9. The app does not work offline
+
+The service worker only caches `offline.html` (`public/sw.js`). In a hotel with a weak network, the Return tab becomes unusable. Persisting the React Query cache between launches would at least allow reading the list and checking items.
+
+### 10. Hard to see what is left to pack
+
+A checked item stays in place, struck through. On a 40-item list you have to scan everything. Options: move packed items to the bottom of each category, or add a "left to pack" filter.
+
+### 11. Picking dates takes too many steps
+
+- Two separate pickers, each in a popover that is not suited to mobile.
+- The second date has a different label: "Arrivée" at creation, "Retour" in the detail.
+- The "Sélectionner" placeholder is hardcoded (`app/components/trips/CreateTripForm.tsx:72`).
+
+Suggestion: a single range picker in a bottom sheet.
+
+## Low priority: polish
+
+### 12. The tab is never preselected
+
+It always opens on Packing. For an ongoing or finished trip, Return is probably the expected tab.
+
+### 13. Secondary pages are awkward on mobile
+
+- Templates and Account are only reachable through two small text links at the top right.
+- In the template editor, the Save button sits at the bottom of a long form and does not stay visible.
+- Cancel drops changes without warning.
+- In the template grid of the creation form, nothing hints that a second tap deselects a template.
+
+Suggestion: a bottom tab bar (Trips, Templates, Account) for a more native feel.
+
+### 14. Visual inconsistencies
+
+- Some icons are characters (←, ✕, ▸) while `lucide-react` is used elsewhere.
+- Dark theme variables exist in `app/globals.css`, but components hardcode grays and white, so dark mode never applies.
+- `hover:` styles stay visible after a tap on mobile.
+
+## Suggested order
+
+1. Point 6 (a few CSS classes), then points 2 and 3, which touch the most frequent gesture: filling and checking the list.
+2. Point 1 (one route per trip) and point 5 (screen layout), which are real projects.

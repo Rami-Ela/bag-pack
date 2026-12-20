@@ -1,5 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
+import { tripPath } from "@/lib/trips/paths";
 import { tomorrowStartDate } from "./reminder-schedule";
 import { PushResult, sendPush } from "./web-push";
 
@@ -49,7 +50,7 @@ export async function sendTripReminders(
     const message = {
       title: t("tripReminder.title", { name: trip.name }),
       body: t("tripReminder.body"),
-      url: `/?trip=${encodeURIComponent(trip.id)}`,
+      url: tripPath(trip.id),
       tag: `trip-reminder-${trip.id}`,
     };
 

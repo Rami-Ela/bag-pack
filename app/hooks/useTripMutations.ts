@@ -1,9 +1,14 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Item, Trip } from "@/app/types/trips";
-
-const TRIPS_KEY = ["trips"] as const;
+import { TRIPS_KEY } from "@/app/hooks/useTrips";
+import { tripPath } from "@/lib/trips/paths";
+import {
+  markOpenedFromList,
+  rememberSavedTrip,
+} from "@/app/components/trips/trip-navigation";
 
 export type CreateTripVars = {
   name: string;
@@ -13,22 +18,19 @@ export type CreateTripVars = {
   endDate: string | null;
 };
 
-export function useTripMutations(
-  setSelectedTrip: (trip: Trip | null) => void,
-  selectedTripId: string | null | undefined,
-) {
+// Leaving a trip that disappears (deleted, failed creation) is handled by TripView.
+export function useTripMutations() {
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   function optimistic<V>(
     queryKey: readonly unknown[],
     updater: (trips: Trip[], vars: V) => Trip[],
-    before?: (vars: V) => void,
   ) {
     return {
       onMutate: async (vars: V) => {
         await queryClient.cancelQueries({ queryKey });
         const prev = queryClient.getQueryData<Trip[]>(queryKey);
-        before?.(vars);
         queryClient.setQueryData<Trip[]>(queryKey, (old = []) =>
           updater(old, vars),
         );
@@ -47,7 +49,11 @@ export function useTripMutations(
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(vars),
-      }).then((r) => r.json()),
+      }).then((r) => {
+        // The trip id becomes a URL: an error body must not be taken for a trip.
+        if (!r.ok) throw new Error(`POST trip failed with ${r.status}`);
+        return r.json() as Promise<Trip>;
+      }),
     onMutate: async (vars) => {
       await queryClient.cancelQueries({ queryKey: TRIPS_KEY });
       const prev = queryClient.getQueryData<Trip[]>(TRIPS_KEY);
@@ -57,18 +63,24 @@ export function useTripMutations(
         tempTrip,
         ...old,
       ]);
-      setSelectedTrip(tempTrip);
+      markOpenedFromList();
+      router.push(tripPath(tempId));
       return { prev, tempId };
     },
     onSuccess: (trip, _vars, ctx) => {
+      if (!ctx) return;
+      // Before the cache swap, so the temporary page never sees its trip missing.
+      rememberSavedTrip(ctx.tempId, trip.id);
       queryClient.setQueryData<Trip[]>(TRIPS_KEY, (old = []) =>
-        old.map((t) => (t.id === ctx?.tempId ? trip : t)),
+        old.map((t) => (t.id === ctx.tempId ? trip : t)),
       );
-      setSelectedTrip(trip);
+      // The user may have gone back to the list meanwhile.
+      if (window.location.pathname === tripPath(ctx.tempId)) {
+        router.replace(tripPath(trip.id));
+      }
     },
     onError: (_err, _vars, ctx) => {
       queryClient.setQueryData(TRIPS_KEY, ctx?.prev);
-      setSelectedTrip(null);
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: TRIPS_KEY }),
   });
@@ -177,12 +189,8 @@ export function useTripMutations(
   const deleteTripMutation = useMutation({
     mutationFn: (trip: Trip) =>
       fetch(`/api/trips/${trip.id}`, { method: "DELETE" }),
-    ...optimistic(
-      TRIPS_KEY,
-      (trips, trip) => trips.filter((t) => t.id !== trip.id),
-      (trip) => {
-        if (selectedTripId === trip.id) setSelectedTrip(null);
-      },
+    ...optimistic(TRIPS_KEY, (trips, trip: Trip) =>
+      trips.filter((t) => t.id !== trip.id),
     ),
   });
 

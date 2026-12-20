@@ -12,7 +12,6 @@ interface Props {
   trips: Trip[];
   templates: Template[];
   selectedTripId: string | null | undefined;
-  onSelectTrip: (trip: Trip) => void;
   onCreateTrip: (vars: CreateTripVars) => void;
   createTripPending: boolean;
   onDeleteTrip: (trip: Trip) => void;
@@ -22,7 +21,6 @@ export function TripSidebar({
   trips,
   templates,
   selectedTripId,
-  onSelectTrip,
   onCreateTrip,
   createTripPending,
   onDeleteTrip,
@@ -36,7 +34,6 @@ export function TripSidebar({
         key={trip.id}
         trip={trip}
         isSelected={selectedTripId === trip.id}
-        onSelect={() => onSelectTrip(trip)}
         onDelete={() => onDeleteTrip(trip)}
       />
     ));
