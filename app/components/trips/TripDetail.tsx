@@ -8,8 +8,7 @@ import { ItemRow } from "./ItemRow";
 import { ItemEditDialog } from "./ItemEditDialog";
 import { AddItemForm } from "./AddItemForm";
 import { ConfettiBurst } from "./ConfettiBurst";
-import { DatePicker } from "@/app/components/ui/date-picker";
-import { BottomSheet } from "@/app/components/ui/bottom-sheet";
+import { DateRangeSheet } from "@/app/components/ui/date-range-sheet";
 import { formatTripDates } from "@/lib/trips/format";
 import { useVisualViewportHeight } from "@/app/hooks/useVisualViewportHeight";
 
@@ -163,16 +162,11 @@ export function TripDetail({
       ? { done: packedCount, total: trip.items.length }
       : { done: broughtBackCount, total: packedCount };
 
-  const startDate = trip.startDate?.slice(0, 10) ?? "";
-  const endDate = trip.endDate?.slice(0, 10) ?? "";
+  const dates = {
+    startDate: trip.startDate?.slice(0, 10) ?? null,
+    endDate: trip.endDate?.slice(0, 10) ?? null,
+  };
   // Moving the start past the end drags the end along, so the range stays valid.
-  const changeStartDate = (value: string) =>
-    onUpdateDates({
-      startDate: value,
-      endDate: endDate && endDate < value ? value : endDate || null,
-    });
-  const changeEndDate = (value: string) =>
-    onUpdateDates({ startDate: startDate || null, endDate: value });
   const datesLabel = formatTripDates(trip);
 
   const isEmpty =
@@ -321,42 +315,12 @@ export function TripDetail({
         </div>
       )}
 
-      <BottomSheet
+      <DateRangeSheet
         open={isEditingDates}
         onOpenChange={setIsEditingDates}
-        title={t("editDates")}
-      >
-        <div className="grid grid-cols-2 gap-2">
-          <div className="flex flex-col">
-            <span className="text-xs text-gray-500 mb-1 pl-1">
-              {t("startDate")}
-            </span>
-            <DatePicker
-              value={startDate}
-              onChange={changeStartDate}
-              placeholder={t("datePlaceholder")}
-            />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xs text-gray-500 mb-1 pl-1">
-              {t("endDate")}
-            </span>
-            <DatePicker
-              value={endDate}
-              onChange={changeEndDate}
-              minDate={startDate}
-              placeholder={t("datePlaceholder")}
-            />
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={() => setIsEditingDates(false)}
-          className="mt-4 w-full py-3 bg-blue-600 hover:bg-blue-700 active:bg-blue-700 text-white text-base font-medium rounded-xl transition-colors"
-        >
-          {t("done")}
-        </button>
-      </BottomSheet>
+        value={dates}
+        onConfirm={onUpdateDates}
+      />
 
       <ItemEditDialog
         item={editingItem}

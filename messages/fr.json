@@ -71,8 +71,6 @@
   "createTripForm": {
     "namePlaceholder": "Nom du voyage",
     "destinationPlaceholder": "Destination (optionnelle)",
-    "startDate": "Départ",
-    "endDate": "Arrivée",
     "submit": "Créer le voyage"
   },
   "templatePicker": {
@@ -109,17 +107,13 @@
     "returnTab": "🏠 Retour",
     "noItems": "Aucun élément pour l'instant. Ajoutez-en un ci-dessous !",
     "noPackedItems": "Aucun élément emballé pour l'instant.",
-    "startDate": "Départ",
-    "endDate": "Retour",
-    "datePlaceholder": "Non définie",
     "packingProgress": "{done} / {total} emballés",
     "returnProgress": "{done} / {total} rapportés",
     "packingComplete": "🎉 Tout est prêt, bon voyage !",
     "returnComplete": "🏠 Ton sac est fait, bon retour !",
     "deleteTrip": "Supprimer le voyage",
     "editDates": "Dates du voyage",
-    "addDates": "Ajouter des dates",
-    "done": "OK"
+    "addDates": "Ajouter des dates"
   },
   "addItemForm": {
     "placeholder": "Ajouter un élément…",
@@ -215,5 +209,13 @@
     "saveChange": "La modification n'a pas été enregistrée. Vérifiez votre connexion.",
     "deleteFailed": "La suppression a échoué. Vérifiez votre connexion.",
     "dismiss": "Fermer"
+  },
+  "dateRange": {
+    "title": "Dates du voyage",
+    "startDate": "Départ",
+    "endDate": "Retour",
+    "placeholder": "Ajouter des dates",
+    "clear": "Effacer",
+    "confirm": "Valider"
   }
 }

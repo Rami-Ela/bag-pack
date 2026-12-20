@@ -1,14 +1,14 @@
-'use client';
+"use client";
 
-import { useEffect, useRef, useState } from 'react';
-import { Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from "react";
+import { Trash2 } from "lucide-react";
 
 // Distance moved before choosing between a horizontal swipe and a vertical scroll.
 const DECIDE_DISTANCE = 10;
 // Width of the delete button a short swipe leaves the card open on.
 const ACTION_WIDTH = 80;
 // Share of the width past which releasing the swipe deletes without the button.
-const DELETE_RATIO = 0.5;
+const DELETE_RATIO = 0.4;
 // Matches duration-200 below: the card slides out before it is removed.
 const SLIDE_OUT_MS = 200;
 
@@ -64,8 +64,9 @@ export function SwipeToDelete({ deleteLabel, onDelete, children }: Props) {
       if (closeOpenCard === close) closeOpenCard = null;
       close();
     };
-    document.addEventListener('pointerdown', onPressOutside, true);
-    return () => document.removeEventListener('pointerdown', onPressOutside, true);
+    document.addEventListener("pointerdown", onPressOutside, true);
+    return () =>
+      document.removeEventListener("pointerdown", onPressOutside, true);
   }, [open, close]);
 
   const settle = (next: number) => {
@@ -104,7 +105,8 @@ export function SwipeToDelete({ deleteLabel, onDelete, children }: Props) {
     const dx = e.clientX - g.x;
     const dy = e.clientY - g.y;
     if (!g.swiping) {
-      if (Math.abs(dx) < DECIDE_DISTANCE && Math.abs(dy) < DECIDE_DISTANCE) return;
+      if (Math.abs(dx) < DECIDE_DISTANCE && Math.abs(dy) < DECIDE_DISTANCE)
+        return;
       // A vertical move is a scroll. A move to the right only means something on an open
       // card, to close it.
       if (Math.abs(dy) >= Math.abs(dx) || (dx > 0 && g.base === 0)) {
@@ -173,7 +175,9 @@ export function SwipeToDelete({ deleteLabel, onDelete, children }: Props) {
         }}
         style={{ transform: `translateX(${offset}px)` }}
         className={`relative touch-pan-y ${
-          dragging ? 'select-none' : 'transition-transform duration-200 motion-reduce:transition-none'
+          dragging
+            ? "select-none"
+            : "transition-transform duration-200 motion-reduce:transition-none"
         }`}
       >
         {children}

@@ -5,7 +5,9 @@ import { useTranslations } from "next-intl";
 import { Template } from "@/app/types/trips";
 import { CreateTripVars } from "@/app/hooks/useTripMutations";
 import { TemplatePicker } from "./TemplatePicker";
-import { DatePicker } from "@/app/components/ui/date-picker";
+import { DateRangeField, TripDateRange } from "@/app/components/ui/date-range-sheet";
+
+const noDates: TripDateRange = { startDate: null, endDate: null };
 
 interface Props {
   templates: Template[];
@@ -18,8 +20,7 @@ export function CreateTripForm({ templates, onSubmit, isPending }: Props) {
   const [name, setName] = useState("");
   const [destination, setDestination] = useState("");
   const [templateId, setTemplateId] = useState<string | null>(null);
-  const [startDate, setStartDate] = useState("");
-  const [endDate, setEndDate] = useState("");
+  const [dates, setDates] = useState<TripDateRange>(noDates);
 
   const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -28,14 +29,12 @@ export function CreateTripForm({ templates, onSubmit, isPending }: Props) {
       name,
       destination: destination || null,
       templateId,
-      startDate: startDate || null,
-      endDate: endDate || null,
+      ...dates,
     });
     setName("");
     setDestination("");
     setTemplateId(null);
-    setStartDate("");
-    setEndDate("");
+    setDates(noDates);
   };
 
   return (
@@ -62,27 +61,7 @@ export function CreateTripForm({ templates, onSubmit, isPending }: Props) {
         onChange={setTemplateId}
       />
 
-      <div className="space-y-2">
-        <div className="grid grid-cols-2 gap-2">
-          <div className="flex flex-col">
-            <label className="text-xs text-gray-500 mb-1.5 pl-1">{t("startDate")}</label>
-            <DatePicker
-              value={startDate}
-              onChange={setStartDate}
-              placeholder="Sélectionner"
-            />
-          </div>
-          <div className="flex flex-col">
-            <label className="text-xs text-gray-500 mb-1.5 pl-1">{t("endDate")}</label>
-            <DatePicker
-              value={endDate}
-              onChange={setEndDate}
-              minDate={startDate}
-              placeholder="Sélectionner"
-            />
-          </div>
-        </div>
-      </div>
+      <DateRangeField value={dates} onChange={setDates} />
 
       <button
         type="submit"
