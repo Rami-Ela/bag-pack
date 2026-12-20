@@ -194,12 +194,15 @@
     "undo": "Annuler"
   },
   "itemRow": {
-    "edit": "Modifier"
+    "edit": "Modifier",
+    "increase": "Ajouter un",
+    "decrease": "Retirer un"
   },
   "itemEditDialog": {
     "title": "Modifier l'élément",
     "name": "Nom",
     "category": "Catégorie",
-    "save": "Enregistrer"
+    "save": "Enregistrer",
+    "delete": "Supprimer"
   }
 }

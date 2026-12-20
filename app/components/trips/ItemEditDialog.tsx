@@ -13,6 +13,7 @@ interface Props {
   categories: Category[];
   onClose: () => void;
   onSave: (item: Item, patch: ItemPatch) => void;
+  onDelete: (item: Item) => void;
 }
 
 // Dialog to fix an item's name or category without deleting and re-creating it.
@@ -21,6 +22,7 @@ export function ItemEditDialog({
   categories,
   onClose,
   onSave,
+  onDelete,
 }: Props) {
   // The last item stays rendered while the dialog fades out, instead of an empty dialog.
   const [shownItem, setShownItem] = useState(item);
@@ -61,6 +63,11 @@ export function ItemEditDialog({
                   if (Object.keys(patch).length > 0) onSave(shownItem, patch);
                   onClose();
                 }}
+                // Deletion is deferred with an undo toast, so it needs no confirmation here
+                onDelete={() => {
+                  onDelete(shownItem);
+                  onClose();
+                }}
               />
             )}
           </Dialog.Popup>
@@ -75,11 +82,13 @@ function ItemEditForm({
   categories,
   titleRef,
   onSave,
+  onDelete,
 }: {
   item: Item;
   categories: Category[];
   titleRef: React.RefObject<HTMLHeadingElement | null>;
   onSave: (patch: ItemPatch) => void;
+  onDelete: () => void;
 }) {
   const t = useTranslations("itemEditDialog");
   const messages = useMessages();
@@ -163,6 +172,15 @@ function ItemEditForm({
         className="mt-1 h-12 w-full rounded-xl text-base font-medium"
       >
         {t("save")}
+      </Button>
+
+      <Button
+        type="button"
+        variant="destructive"
+        onClick={onDelete}
+        className="-mt-2 h-12 w-full rounded-xl text-base font-medium"
+      >
+        {t("delete")}
       </Button>
     </form>
   );

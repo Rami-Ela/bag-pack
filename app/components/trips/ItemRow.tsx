@@ -1,7 +1,7 @@
 'use client';
 
 import { useMessages, useTranslations } from 'next-intl';
-import { Pencil } from 'lucide-react';
+import { Ellipsis } from 'lucide-react';
 import { Item } from '@/app/types/trips';
 import { CheckIcon } from './CheckIcon';
 
@@ -10,11 +10,10 @@ interface Props {
   tab: 'packing' | 'return';
   onToggle: () => void;
   onEdit: () => void;
-  onDelete: () => void;
   onUpdateQuantity: (quantity: number) => void;
 }
 
-export function ItemRow({ item, tab, onToggle, onEdit, onDelete, onUpdateQuantity }: Props) {
+export function ItemRow({ item, tab, onToggle, onEdit, onUpdateQuantity }: Props) {
   const checked = tab === 'packing' ? item.packed : item.broughtBack;
   const t = useTranslations('itemRow');
   const messages = useMessages();
@@ -58,6 +57,7 @@ export function ItemRow({ item, tab, onToggle, onEdit, onDelete, onUpdateQuantit
           <button
             onClick={() => onUpdateQuantity(item.quantity - 1)}
             disabled={item.quantity <= 1}
+            aria-label={t('decrease')}
             className="w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-base"
           >
             −
@@ -67,6 +67,7 @@ export function ItemRow({ item, tab, onToggle, onEdit, onDelete, onUpdateQuantit
           </span>
           <button
             onClick={() => onUpdateQuantity(item.quantity + 1)}
+            aria-label={t('increase')}
             className="w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors text-base"
           >
             +
@@ -77,13 +78,7 @@ export function ItemRow({ item, tab, onToggle, onEdit, onDelete, onUpdateQuantit
             title={t('edit')}
             className="ml-1 w-9 h-9 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 active:bg-gray-100 transition-colors"
           >
-            <Pencil className="w-4 h-4" />
-          </button>
-          <button
-            onClick={onDelete}
-            className="w-8 h-8 flex items-center justify-center text-gray-300 hover:text-red-400 active:text-red-500 transition-colors"
-          >
-            ✕
+            <Ellipsis className="w-5 h-5" />
           </button>
         </div>
       )}

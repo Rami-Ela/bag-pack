@@ -294,7 +294,6 @@ export function TripDetail({
                         : onToggleBroughtBack(item)
                     }
                     onEdit={() => setEditingItem(item)}
-                    onDelete={() => onDeleteItem(item)}
                     onUpdateQuantity={(quantity) =>
                       onUpdateItem(item, { quantity })
                     }
@@ -363,6 +362,7 @@ export function TripDetail({
         categories={categories}
         onClose={() => setEditingItem(null)}
         onSave={onUpdateItem}
+        onDelete={onDeleteItem}
       />
     </div>
   );
