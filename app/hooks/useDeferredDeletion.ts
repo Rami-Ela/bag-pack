@@ -4,6 +4,7 @@ import { useSyncExternalStore } from "react";
 import { QueryClient, useQueryClient } from "@tanstack/react-query";
 import { Item, Trip } from "@/app/types/trips";
 import { TRIPS_KEY } from "@/app/hooks/useTrips";
+import { notifyError } from "@/app/hooks/useErrorNotice";
 
 // A deletion is only hidden at first, and sent to the server once the undo window is over:
 // undoing then just means not sending it, with the item's state left untouched.
@@ -66,7 +67,8 @@ async function send({ deletion, queryClient }: Scheduled) {
       old ? withoutDeletion(old, deletion) : old,
     );
   } catch {
-    // The deletion did not happen: showing the item again tells the user so.
+    // The deletion did not happen: the item shows up again, and the toast says why.
+    notifyError("deleteFailed");
   } finally {
     if (pending === deletion) setPending(null);
     queryClient.invalidateQueries({ queryKey: TRIPS_KEY });

@@ -11,8 +11,14 @@ import { TripCard } from "./TripCard";
 import { BottomSheet } from "@/app/components/ui/bottom-sheet";
 import { groupTripsByStatus, localToday } from "@/lib/trips/status";
 
+// "loading" and "error" only when there is no list to show yet: a failed background
+// refetch keeps the cached list on screen.
+export type TripListState = "loading" | "error" | "ready";
+
 interface Props {
   trips: Trip[];
+  listState: TripListState;
+  onRetry: () => void;
   templates: Template[];
   selectedTripId: string | null | undefined;
   onCreateTrip: (vars: CreateTripVars) => void;
@@ -21,6 +27,8 @@ interface Props {
 
 export function TripSidebar({
   trips,
+  listState,
+  onRetry,
   templates,
   selectedTripId,
   onCreateTrip,
@@ -62,7 +70,31 @@ export function TripSidebar({
       </div>
 
       <nav className="flex-1 overflow-y-auto p-2 bg-gray-50">
-        {trips.length === 0 && (
+        {listState === "loading" && (
+          <div role="status" aria-label={t("loading")}>
+            {[0, 1, 2].map((i) => (
+              <div
+                key={i}
+                className="mb-2 rounded-xl border border-gray-200 bg-white px-4 py-4 animate-pulse motion-reduce:animate-none"
+              >
+                <div className="h-5 w-2/5 rounded bg-gray-200" />
+                <div className="mt-1.5 h-4 w-1/4 rounded bg-gray-100" />
+              </div>
+            ))}
+          </div>
+        )}
+        {listState === "error" && (
+          <div role="alert" className="mt-8 flex flex-col items-center gap-3">
+            <p className="text-sm text-gray-500">{t("loadFailed")}</p>
+            <button
+              onClick={onRetry}
+              className="h-11 rounded-xl border border-gray-300 bg-white px-5 text-sm font-medium text-gray-700 active:bg-gray-100"
+            >
+              {t("retry")}
+            </button>
+          </div>
+        )}
+        {listState === "ready" && trips.length === 0 && (
           <p className="text-sm text-gray-400 text-center mt-8">
             {t("noTrips")}
           </p>

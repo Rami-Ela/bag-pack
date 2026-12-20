@@ -5,19 +5,10 @@ import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { Category, Template } from "@/app/types/trips";
-import { fetchJson } from "@/lib/fetch-json";
+import { fetchJson, sendJson } from "@/lib/fetch-json";
 import { TemplateEditor, TemplateDraft } from "./TemplateEditor";
 
 const TEMPLATES_KEY = ["templates"] as const;
-
-async function sendJson(url: string, method: string, body?: unknown) {
-  const res = await fetch(url, {
-    method,
-    headers: body ? { "Content-Type": "application/json" } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) throw new Error(`${method} ${url} failed with ${res.status}`);
-}
 
 export function TemplatesManager() {
   const t = useTranslations("templates");

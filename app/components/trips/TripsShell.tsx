@@ -13,7 +13,8 @@ import { fetchJson } from "@/lib/fetch-json";
 // On mobile the list and the open trip are separate screens, picked by the URL; from md up they sit side by side.
 export function TripsShell({ children }: { children: React.ReactNode }) {
   const { tripId } = useParams<{ tripId?: string }>();
-  const { data: trips = [] } = useTrips();
+  const { data: trips, isError, refetch } = useTrips();
+  const listState = trips ? "ready" : isError ? "error" : "loading";
 
   const { data: templates = [] } = useQuery<Template[]>({
     queryKey: ["templates"],
@@ -35,7 +36,9 @@ export function TripsShell({ children }: { children: React.ReactNode }) {
         `}
       >
         <TripSidebar
-          trips={trips}
+          trips={trips ?? []}
+          listState={listState}
+          onRetry={() => refetch()}
           templates={templates}
           selectedTripId={tripId}
           onCreateTrip={(vars) => createTripMutation.mutate(vars)}

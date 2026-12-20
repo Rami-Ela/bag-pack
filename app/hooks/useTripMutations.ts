@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Category, Item, ItemPatch, Trip } from "@/app/types/trips";
 import { TRIPS_KEY } from "@/app/hooks/useTrips";
 import { tripPath } from "@/lib/trips/paths";
+import { sendJson } from "@/lib/fetch-json";
 import {
   markOpenedFromList,
   rememberSavedTrip,
@@ -45,16 +46,10 @@ export function useTripMutations() {
   }
 
   const createTripMutation = useMutation({
+    // The trip id becomes a URL: sendJson never takes an error body for a trip.
     mutationFn: (vars: CreateTripVars) =>
-      fetch("/api/trips", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(vars),
-      }).then((r) => {
-        // The trip id becomes a URL: an error body must not be taken for a trip.
-        if (!r.ok) throw new Error(`POST trip failed with ${r.status}`);
-        return r.json() as Promise<Trip>;
-      }),
+      sendJson<Trip>("/api/trips", "POST", vars),
+    meta: { errorNotice: "createTrip" },
     onMutate: async (vars) => {
       await queryClient.cancelQueries({ queryKey: TRIPS_KEY });
       const prev = queryClient.getQueryData<Trip[]>(TRIPS_KEY);
@@ -93,15 +88,12 @@ export function useTripMutations() {
       quantity: number;
       categoryId: string | null;
     }) =>
-      fetch(`/api/trips/${vars.tripId}/items`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: vars.name,
-          quantity: vars.quantity,
-          categoryId: vars.categoryId,
-        }),
-      }).then((r) => r.json()),
+      sendJson(`/api/trips/${vars.tripId}/items`, "POST", {
+        name: vars.name,
+        quantity: vars.quantity,
+        categoryId: vars.categoryId,
+      }),
+    meta: { errorNotice: "addItem" },
     ...optimistic(TRIPS_KEY, (trips, vars) =>
       trips.map((t) =>
         t.id === vars.tripId
@@ -130,11 +122,10 @@ export function useTripMutations() {
 
   const togglePackedMutation = useMutation({
     mutationFn: (vars: { tripId: string; item: Item }) =>
-      fetch(`/api/trips/${vars.tripId}/items/${vars.item.id}/packed`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ packed: !vars.item.packed }),
+      sendJson(`/api/trips/${vars.tripId}/items/${vars.item.id}/packed`, "PATCH", {
+        packed: !vars.item.packed,
       }),
+    meta: { errorNotice: "saveChange" },
     ...optimistic(TRIPS_KEY, (trips, { tripId, item }) =>
       trips.map((t) =>
         t.id === tripId
@@ -151,11 +142,12 @@ export function useTripMutations() {
 
   const toggleBroughtBackMutation = useMutation({
     mutationFn: (vars: { tripId: string; item: Item }) =>
-      fetch(`/api/trips/${vars.tripId}/items/${vars.item.id}/brought-back`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ broughtBack: !vars.item.broughtBack }),
-      }),
+      sendJson(
+        `/api/trips/${vars.tripId}/items/${vars.item.id}/brought-back`,
+        "PATCH",
+        { broughtBack: !vars.item.broughtBack },
+      ),
+    meta: { errorNotice: "saveChange" },
     ...optimistic(TRIPS_KEY, (trips, { tripId, item }) =>
       trips.map((t) =>
         t.id === tripId
@@ -176,17 +168,11 @@ export function useTripMutations() {
       startDate: string | null;
       endDate: string | null;
     }) =>
-      fetch(`/api/trips/${vars.tripId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          startDate: vars.startDate,
-          endDate: vars.endDate,
-        }),
-      }).then((r) => {
-        if (!r.ok) throw new Error(`PATCH trip failed with ${r.status}`);
-        return r.json();
+      sendJson(`/api/trips/${vars.tripId}`, "PATCH", {
+        startDate: vars.startDate,
+        endDate: vars.endDate,
       }),
+    meta: { errorNotice: "saveChange" },
     ...optimistic(TRIPS_KEY, (trips, { tripId, startDate, endDate }) =>
       trips.map((t) => (t.id === tripId ? { ...t, startDate, endDate } : t)),
     ),
@@ -194,14 +180,8 @@ export function useTripMutations() {
 
   const updateItemMutation = useMutation({
     mutationFn: (vars: { tripId: string; itemId: string; patch: ItemPatch }) =>
-      fetch(`/api/trips/${vars.tripId}/items/${vars.itemId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(vars.patch),
-      }).then((r) => {
-        if (!r.ok) throw new Error(`PATCH item failed with ${r.status}`);
-        return r.json();
-      }),
+      sendJson(`/api/trips/${vars.tripId}/items/${vars.itemId}`, "PATCH", vars.patch),
+    meta: { errorNotice: "saveChange" },
     ...optimistic(TRIPS_KEY, (trips, { tripId, itemId, patch }) => {
       const { categoryId, ...fields } = patch;
       return trips.map((t) =>

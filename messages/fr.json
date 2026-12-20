@@ -31,7 +31,10 @@
     "ongoing": "En cours",
     "upcoming": "À venir",
     "past": "Terminés ({count})",
-    "newTrip": "Nouveau voyage"
+    "newTrip": "Nouveau voyage",
+    "loadFailed": "Impossible de charger vos voyages.",
+    "retry": "Réessayer",
+    "loading": "Chargement des voyages"
   },
   "auth": {
     "namePlaceholder": "Nom (optionnel)",
@@ -205,5 +208,12 @@
     "category": "Catégorie",
     "save": "Enregistrer",
     "delete": "Supprimer"
+  },
+  "errors": {
+    "createTrip": "Le voyage n'a pas pu être créé. Vérifiez votre connexion.",
+    "addItem": "L'élément n'a pas pu être ajouté. Vérifiez votre connexion.",
+    "saveChange": "La modification n'a pas été enregistrée. Vérifiez votre connexion.",
+    "deleteFailed": "La suppression a échoué. Vérifiez votre connexion.",
+    "dismiss": "Fermer"
   }
 }

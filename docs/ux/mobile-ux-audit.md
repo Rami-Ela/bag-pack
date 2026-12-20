@@ -74,6 +74,8 @@ The quantity `−`/`+` buttons are 28px and almost touching (`app/components/tri
 - While trips load, the list shows "No trips yet", because `trips` defaults to `[]` (`app/components/trips/TripSidebar.tsx:72`).
 - When an optimistic update fails, it is rolled back without any message: an item disappears or unchecks itself.
 
+Done (2026-12-20): while the first load runs, the list shows three placeholder cards; if it fails, a message with a "Réessayer" button replaces it (a failed background refetch keeps the cached list). A failed write shows a red toast at the top of the screen, through a global `MutationCache.onError` that reads the message from each mutation's `meta`; the deferred deletion shows it too. On the way, adding an item and checking an item now fail on a non-2xx answer (they used to take an error body for a success): every trip and template write goes through a shared `sendJson` in `lib/fetch-json.ts`.
+
 ### 9. The app does not work offline
 
 The service worker only caches `offline.html` (`public/sw.js`). In a hotel with a weak network, the Return tab becomes unusable. Persisting the React Query cache between launches would at least allow reading the list and checking items.
