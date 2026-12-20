@@ -58,9 +58,9 @@ export function DateRangeSheet({ open, onOpenChange, value, onConfirm }: SheetPr
   };
 
   const summary = (label: string, date: Date | undefined) => (
-    <div className="flex-1 rounded-xl bg-gray-50 px-3 py-2">
-      <div className="text-xs text-gray-500">{label}</div>
-      <div className={date ? "text-sm font-medium text-gray-900" : "text-sm text-gray-400"}>
+    <div className="flex-1 rounded-xl bg-muted px-3 py-2">
+      <div className="text-xs text-muted-foreground">{label}</div>
+      <div className={date ? "text-sm font-medium text-foreground" : "text-sm text-muted-foreground/70"}>
         {date ? format(date, "EEE d MMM", { locale: fr }) : "—"}
       </div>
     </div>
@@ -86,7 +86,7 @@ export function DateRangeSheet({ open, onOpenChange, value, onConfirm }: SheetPr
           type="button"
           onClick={() => setDraft(undefined)}
           disabled={!draft}
-          className="flex-1 rounded-xl border border-gray-300 py-3 text-base font-medium text-gray-700 transition-colors active:bg-gray-100 disabled:opacity-40"
+          className="flex-1 rounded-xl border border-input py-3 text-base font-medium text-foreground/80 transition-colors active:bg-muted disabled:opacity-40"
         >
           {t("clear")}
         </button>
@@ -118,10 +118,10 @@ export function DateRangeField({ value, onChange }: FieldProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex w-full items-center gap-2 rounded-lg border border-gray-300 bg-white px-3 py-3 text-left text-base transition-colors active:bg-gray-50"
+        className="flex w-full items-center gap-2 rounded-lg border border-input bg-card px-3 py-3 text-left text-base transition-colors active:bg-muted"
       >
-        <CalendarDays className="h-5 w-5 shrink-0 text-gray-500" />
-        <span className={label ? "truncate text-gray-900" : "text-gray-500"}>
+        <CalendarDays className="h-5 w-5 shrink-0 text-muted-foreground" />
+        <span className={label ? "truncate text-foreground" : "text-muted-foreground"}>
           {label ?? t("placeholder")}
         </span>
       </button>

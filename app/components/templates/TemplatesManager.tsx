@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
+import { Plus } from "lucide-react";
 import { Category, Template } from "@/app/types/trips";
 import { fetchJson, sendJson } from "@/lib/fetch-json";
 import { TemplateEditor, TemplateDraft } from "./TemplateEditor";
@@ -74,13 +75,13 @@ export function TemplatesManager() {
   }
 
   return (
-    <div className="min-h-dvh bg-gray-100 flex flex-col">
+    <div className="min-h-dvh bg-canvas flex flex-col">
       <div className="flex-1 w-full max-w-xl mx-auto space-y-4 p-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold text-gray-900">{t("title")}</h1>
+          <h1 className="text-xl font-bold text-foreground">{t("title")}</h1>
           <Link
             href="/"
-            className="hidden md:inline text-sm text-blue-600 hover:underline"
+            className="hidden md:inline text-sm text-blue-600 dark:text-blue-400 hover:underline"
           >
             {t("back")}
           </Link>
@@ -89,13 +90,14 @@ export function TemplatesManager() {
         <button
           type="button"
           onClick={() => setEditing("new")}
-          className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
+          className="w-full flex items-center justify-center gap-2 py-3 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition-colors"
         >
+          <Plus className="w-4 h-4" />
           {t("create")}
         </button>
 
         {!isLoading && templates.length === 0 && (
-          <p className="text-sm text-gray-400 text-center mt-8">{t("empty")}</p>
+          <p className="text-sm text-muted-foreground/70 text-center mt-8">{t("empty")}</p>
         )}
 
         <ul className="space-y-2">
@@ -104,13 +106,13 @@ export function TemplatesManager() {
               <button
                 type="button"
                 onClick={() => setEditing(template)}
-                className="w-full flex items-center gap-3 p-4 bg-white rounded-xl shadow-sm text-left hover:bg-gray-50"
+                className="w-full flex items-center gap-3 p-4 bg-card rounded-xl shadow-sm text-left hover:bg-muted"
               >
                 <span className="text-2xl leading-none">{template.emoji}</span>
-                <span className="flex-1 font-medium text-gray-900 truncate">
+                <span className="flex-1 font-medium text-foreground truncate">
                   {template.name}
                 </span>
-                <span className="text-sm text-gray-400">
+                <span className="text-sm text-muted-foreground/70">
                   {t("itemCount", { count: template.items.length })}
                 </span>
               </button>

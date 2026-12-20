@@ -25,7 +25,7 @@ export function UndoDeleteToast() {
         role="status"
         // Keyed on the deletion so a new one replays the entry animation.
         key={deletion.kind === "trip" ? deletion.trip.id : deletion.item.id}
-        className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl bg-gray-900 py-2 pl-4 pr-2 text-white shadow-lg animate-in fade-in slide-in-from-bottom-4 duration-200 motion-reduce:animate-none"
+        className="pointer-events-auto flex w-full max-w-md items-center gap-3 rounded-xl bg-foreground py-2 pl-4 pr-2 text-background shadow-lg animate-in fade-in slide-in-from-bottom-4 duration-200 motion-reduce:animate-none"
       >
         <p className="min-w-0 flex-1 truncate text-sm">
           {t(deletion.kind === "trip" ? "tripDeleted" : "itemDeleted", {
@@ -34,7 +34,7 @@ export function UndoDeleteToast() {
         </p>
         <button
           onClick={undoDeletion}
-          className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-blue-300 active:bg-white/10"
+          className="shrink-0 rounded-lg px-3 py-2 text-sm font-semibold text-blue-300 dark:text-blue-600 active:bg-background/10"
         >
           {t("undo")}
         </button>

@@ -26,12 +26,12 @@ export function TripsShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div
-      className="h-dvh bg-gray-100 flex overflow-hidden"
+      className="h-dvh bg-canvas flex overflow-hidden"
       style={viewportHeight ? { height: viewportHeight } : undefined}
     >
       <aside
         className={`
-          w-full md:w-80 md:flex md:flex-col md:border-r md:border-gray-200 bg-white shrink-0
+          w-full md:w-80 md:flex md:flex-col md:border-r md:border-border bg-card shrink-0
           ${tripId ? "hidden md:flex" : "flex flex-col"}
         `}
       >

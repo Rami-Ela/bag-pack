@@ -50,7 +50,7 @@ export function ItemEditDialog({
               hide the categories, which are the other half of the dialog. */}
           <Dialog.Popup
             initialFocus={titleRef}
-            className="max-h-full w-full max-w-md overflow-y-auto rounded-2xl bg-white p-4 shadow-xl outline-none transition-[opacity,scale] duration-200 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 motion-reduce:transition-none"
+            className="max-h-full w-full max-w-md overflow-y-auto rounded-2xl bg-card p-4 shadow-xl outline-none transition-[opacity,scale] duration-200 data-[starting-style]:scale-95 data-[starting-style]:opacity-0 data-[ending-style]:scale-95 data-[ending-style]:opacity-0 motion-reduce:transition-none"
           >
             {shownItem && (
               <ItemEditForm
@@ -119,13 +119,13 @@ function ItemEditForm({
       <Dialog.Title
         ref={titleRef}
         tabIndex={-1}
-        className="text-lg font-semibold text-gray-900 outline-none"
+        className="text-lg font-semibold text-foreground outline-none"
       >
         {t("title")}
       </Dialog.Title>
 
       <label className="flex flex-col gap-1">
-        <span className="pl-1 text-xs text-gray-500">{t("name")}</span>
+        <span className="pl-1 text-xs text-muted-foreground">{t("name")}</span>
         <input
           type="text"
           value={name}
@@ -133,12 +133,12 @@ function ItemEditForm({
           enterKeyHint="done"
           autoComplete="off"
           required
-          className="h-12 rounded-xl border border-gray-300 px-4 text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="h-12 rounded-xl border border-input px-4 text-base text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500"
         />
       </label>
 
       <div className="flex flex-col gap-1">
-        <span className="pl-1 text-xs text-gray-500">{t("category")}</span>
+        <span className="pl-1 text-xs text-muted-foreground">{t("category")}</span>
         <div
           role="group"
           aria-label={t("category")}
@@ -156,7 +156,7 @@ function ItemEditForm({
                 className={`h-9 rounded-full border px-3 text-sm whitespace-nowrap transition-colors ${
                   selected
                     ? "border-blue-600 bg-blue-600 text-white"
-                    : "border-gray-300 bg-white text-gray-700"
+                    : "border-input bg-card text-foreground/80"
                 }`}
               >
                 {categoryTranslations[cat.name] ?? cat.name}

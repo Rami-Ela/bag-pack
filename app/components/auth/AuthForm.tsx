@@ -7,7 +7,7 @@ import { AuthFormState, login, signup } from "@/app/actions/auth";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password-rules";
 
 const INPUT_CLASS =
-  "w-full px-3 py-3 text-base border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500";
+  "w-full px-3 py-3 text-base border border-input rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-muted-foreground";
 
 interface Props {
   mode: "login" | "signup";
@@ -21,12 +21,12 @@ export function AuthForm({ mode }: Props) {
   );
 
   return (
-    <div className="min-h-dvh bg-gray-100 flex items-center justify-center p-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4">
+    <div className="min-h-dvh bg-canvas flex items-center justify-center p-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4">
       <form
         action={action}
-        className="w-full max-w-sm bg-white rounded-xl shadow-sm p-6 space-y-3"
+        className="w-full max-w-sm bg-card rounded-xl shadow-sm p-6 space-y-3"
       >
-        <h1 className="text-xl font-bold text-gray-900 mb-2">
+        <h1 className="text-xl font-bold text-foreground mb-2">
           {t(`${mode}.title`)}
         </h1>
 
@@ -57,21 +57,21 @@ export function AuthForm({ mode }: Props) {
         />
 
         {state?.error && (
-          <p className="text-sm text-red-600">{t(`errors.${state.error}`)}</p>
+          <p className="text-sm text-destructive">{t(`errors.${state.error}`)}</p>
         )}
 
         <button
           type="submit"
           disabled={isPending}
-          className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white text-sm font-medium rounded-lg transition-colors"
+          className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 dark:disabled:bg-blue-900 text-white text-sm font-medium rounded-lg transition-colors"
         >
           {t(`${mode}.submit`)}
         </button>
 
-        <p className="text-sm text-gray-500 text-center">
+        <p className="text-sm text-muted-foreground text-center">
           <Link
             href={mode === "login" ? "/signup" : "/login"}
-            className="text-blue-600 hover:underline"
+            className="text-blue-600 dark:text-blue-400 hover:underline"
           >
             {t(`${mode}.switch`)}
           </Link>

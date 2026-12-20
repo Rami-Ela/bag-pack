@@ -55,12 +55,12 @@ export function IosInstallBanner() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 z-50 p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-      <div className="mx-auto max-w-sm bg-white rounded-xl shadow-lg border border-gray-200 p-4 flex items-start gap-3">
-        <p className="flex-1 text-sm text-gray-700">
+      <div className="mx-auto max-w-sm bg-card rounded-xl shadow-lg border border-border p-4 flex items-start gap-3">
+        <p className="flex-1 text-sm text-foreground/80">
           {t.rich("iosInstall", {
             share: () => (
               <Share
-                className="inline size-4 align-text-bottom text-blue-600"
+                className="inline size-4 align-text-bottom text-blue-600 dark:text-blue-400"
                 aria-label={t("shareLabel")}
               />
             ),
@@ -70,7 +70,7 @@ export function IosInstallBanner() {
           type="button"
           onClick={dismiss}
           aria-label={t("dismiss")}
-          className="text-gray-400 hover:text-gray-600"
+          className="text-muted-foreground/70 hover:text-muted-foreground"
         >
           <X className="size-5" />
         </button>

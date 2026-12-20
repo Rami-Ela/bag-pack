@@ -107,19 +107,19 @@ export function NotificationSettings() {
 
   return (
     <section className="space-y-3">
-      <h2 className="text-sm font-medium text-gray-900">{t("title")}</h2>
-      <p className="text-sm text-gray-500">{t("description")}</p>
+      <h2 className="text-sm font-medium text-foreground">{t("title")}</h2>
+      <p className="text-sm text-muted-foreground">{t("description")}</p>
 
       {status === "unsupported" && (
-        <p className="text-sm text-gray-500">{t("unsupported")}</p>
+        <p className="text-sm text-muted-foreground">{t("unsupported")}</p>
       )}
       {status === "denied" && (
-        <p className="text-sm text-gray-500">{t("denied")}</p>
+        <p className="text-sm text-muted-foreground">{t("denied")}</p>
       )}
       {status === "enabled" && (
-        <p className="text-sm text-green-600">{t("enabled")}</p>
+        <p className="text-sm text-green-600 dark:text-green-400">{t("enabled")}</p>
       )}
-      {failed && <p className="text-sm text-red-600">{t("error")}</p>}
+      {failed && <p className="text-sm text-destructive">{t("error")}</p>}
 
       {(status === "disabled" || status === "enabled") && (
         <button
@@ -128,8 +128,8 @@ export function NotificationSettings() {
           disabled={pending}
           className={
             status === "enabled"
-              ? "w-full py-3 border border-gray-300 hover:bg-gray-50 disabled:opacity-50 text-gray-700 text-sm font-medium rounded-lg transition-colors"
-              : "w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white text-sm font-medium rounded-lg transition-colors"
+              ? "w-full py-3 border border-input hover:bg-muted disabled:opacity-50 text-foreground/80 text-sm font-medium rounded-lg transition-colors"
+              : "w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 dark:disabled:bg-blue-900 text-white text-sm font-medium rounded-lg transition-colors"
           }
         >
           {status === "enabled" ? t("disable") : t("enable")}

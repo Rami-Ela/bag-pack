@@ -13,7 +13,7 @@ export default async function Home({
 
   const t = await getTranslations("page");
   return (
-    <div className="flex-1 flex items-center justify-center text-gray-400">
+    <div className="flex-1 flex items-center justify-center text-muted-foreground/70">
       <p>{t("emptyState")}</p>
     </div>
   );

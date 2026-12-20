@@ -19,7 +19,7 @@ export function TripCard({ trip, isSelected }: Props) {
   return (
     <div
       className={`flex items-center rounded-xl mb-2 border transition-colors ${
-        isSelected ? 'bg-blue-50 border-blue-200' : 'bg-white border-gray-200'
+        isSelected ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800' : 'bg-card border-border'
       }`}
     >
       {/* Full prefetch: the trip route is dynamic, and opening it must not wait for the server */}
@@ -29,14 +29,14 @@ export function TripCard({ trip, isSelected }: Props) {
         onClick={markOpenedFromList}
         className="flex-1 text-left px-4 py-4"
       >
-        <p className={`font-semibold text-base ${isSelected ? 'text-blue-700' : 'text-gray-800'}`}>
+        <p className={`font-semibold text-base ${isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-foreground'}`}>
           {trip.name}
         </p>
         {trip.destination && (
-          <p className="text-sm text-gray-400 mt-0.5">📍 {trip.destination}</p>
+          <p className="text-sm text-muted-foreground/70 mt-0.5">📍 {trip.destination}</p>
         )}
-        {dates && <p className="text-sm text-gray-400 mt-0.5">🗓️ {dates}</p>}
-        <p className="text-sm text-gray-400 mt-0.5">
+        {dates && <p className="text-sm text-muted-foreground/70 mt-0.5">🗓️ {dates}</p>}
+        <p className="text-sm text-muted-foreground/70 mt-0.5">
           {t('itemCount', { count: trip.items?.length ?? 0 })}
         </p>
       </Link>

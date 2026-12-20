@@ -69,7 +69,7 @@ export function AddItemForm({
               className={`shrink-0 h-9 px-3 rounded-full border text-sm whitespace-nowrap transition-colors ${
                 selected
                   ? "bg-blue-600 border-blue-600 text-white"
-                  : "bg-white border-gray-300 text-gray-700"
+                  : "bg-card border-input text-foreground/80"
               }`}
             >
               {categoryTranslations[cat.name] ?? cat.name}
@@ -88,7 +88,7 @@ export function AddItemForm({
           autoComplete="off"
           onFocus={() => onTypingChange?.(true)}
           onBlur={() => onTypingChange?.(false)}
-          className="flex-1 min-w-0 h-12 px-4 border border-gray-300 rounded-xl text-base text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500"
+          className="flex-1 min-w-0 h-12 px-4 border border-input rounded-xl text-base text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-muted-foreground"
           required
         />
         <Button

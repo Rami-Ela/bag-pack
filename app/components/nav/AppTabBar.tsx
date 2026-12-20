@@ -35,7 +35,7 @@ export function AppTabBar() {
   return (
     <nav
       aria-label={t("label")}
-      className="md:hidden sticky bottom-0 z-10 shrink-0 bg-white border-t border-gray-200 pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden sticky bottom-0 z-10 shrink-0 bg-card border-t border-border pb-[env(safe-area-inset-bottom)]"
     >
       <ul className="flex">
         {TABS.map(({ href, key, icon: Icon, matches }) => {
@@ -46,7 +46,7 @@ export function AppTabBar() {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={`flex h-14 flex-col items-center justify-center gap-0.5 text-xs font-medium ${
-                  active ? "text-blue-600" : "text-gray-500"
+                  active ? "text-blue-600 dark:text-blue-400" : "text-muted-foreground"
                 }`}
               >
                 <Icon className="size-6" aria-hidden />

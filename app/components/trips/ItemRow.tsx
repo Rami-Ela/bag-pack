@@ -1,7 +1,7 @@
 "use client";
 
 import { useMessages, useTranslations } from "next-intl";
-import { Ellipsis } from "lucide-react";
+import { Ellipsis, Minus, Plus } from "lucide-react";
 import { Item } from "@/app/types/trips";
 import { CheckIcon } from "./CheckIcon";
 import { SwipeToDelete } from "./SwipeToDelete";
@@ -32,7 +32,7 @@ export function ItemRow({
   const card = (
     <div
       data-item-id={item.id}
-      className="w-full flex items-center gap-3 bg-white px-4 py-4 rounded-xl border border-gray-200 transition-colors text-left"
+      className="w-full flex items-center gap-3 bg-card px-4 py-4 rounded-xl border border-border transition-colors text-left"
     >
       <button
         onClick={onToggle}
@@ -44,21 +44,21 @@ export function ItemRow({
               ? tab === "packing"
                 ? "bg-green-500 border-green-500 text-white"
                 : "bg-blue-500 border-blue-500 text-white"
-              : "border-gray-300"
+              : "border-muted-foreground/40"
           }`}
         >
           {checked && <CheckIcon />}
         </span>
 
         <span
-          className={`font-medium transition-colors ${checked ? "text-gray-300 line-through" : "text-gray-900"}`}
+          className={`font-medium transition-colors ${checked ? "text-muted-foreground/50 line-through" : "text-foreground"}`}
         >
           {displayName}
         </span>
       </button>
 
       {tab === "return" && (
-        <span className="shrink-0 text-sm text-gray-400 font-medium tabular-nums">
+        <span className="shrink-0 text-sm text-muted-foreground/70 font-medium tabular-nums">
           × {item.quantity}
         </span>
       )}
@@ -69,25 +69,25 @@ export function ItemRow({
             onClick={() => onUpdateQuantity(item.quantity - 1)}
             disabled={item.quantity <= 1}
             aria-label={t("decrease")}
-            className="w-9 h-9 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-lg"
+            className="w-9 h-9 flex items-center justify-center rounded-full text-muted-foreground/70 hover:text-foreground hover:bg-muted disabled:opacity-30 disabled:cursor-not-allowed transition-colors"
           >
-            −
+            <Minus className="w-4 h-4" />
           </button>
-          <span className="min-w-4 text-center text-sm text-gray-600 font-medium tabular-nums">
+          <span className="min-w-4 text-center text-sm text-muted-foreground font-medium tabular-nums">
             {item.quantity}
           </span>
           <button
             onClick={() => onUpdateQuantity(item.quantity + 1)}
             aria-label={t("increase")}
-            className="w-9 h-9 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors text-lg"
+            className="w-9 h-9 flex items-center justify-center rounded-full text-muted-foreground/70 hover:text-foreground hover:bg-muted transition-colors"
           >
-            +
+            <Plus className="w-4 h-4" />
           </button>
           <button
             onClick={onEdit}
             aria-label={t("edit")}
             title={t("edit")}
-            className="ml-1 w-9 h-9 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 active:bg-gray-100 transition-colors"
+            className="ml-1 w-9 h-9 flex items-center justify-center rounded-full text-muted-foreground/70 hover:text-foreground active:bg-muted transition-colors"
           >
             <Ellipsis className="w-5 h-5" />
           </button>

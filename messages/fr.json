@@ -80,7 +80,7 @@
   "templates": {
     "title": "Mes modèles",
     "back": "Retour",
-    "create": "+ Nouveau modèle",
+    "create": "Nouveau modèle",
     "empty": "Aucun modèle pour l'instant.",
     "itemCount": "{count, plural, =0 {Aucun objet} =1 {1 objet} other {# objets}}",
     "createTitle": "Nouveau modèle",
@@ -94,7 +94,9 @@
     "noCategory": "Sans catégorie",
     "quantity": "Quantité",
     "perDay": "/ jour",
-    "addItem": "+ Ajouter un objet",
+    "addItem": "Ajouter un objet",
+    "decrease": "Retirer un",
+    "increase": "Ajouter un",
     "save": "Enregistrer",
     "delete": "Supprimer le modèle",
     "confirmDelete": "Supprimer le modèle « {name} » ? Les voyages déjà créés ne sont pas modifiés.",
@@ -115,7 +117,8 @@
     "returnComplete": "🏠 Ton sac est fait, bon retour !",
     "deleteTrip": "Supprimer le voyage",
     "editDates": "Dates du voyage",
-    "addDates": "Ajouter des dates"
+    "addDates": "Ajouter des dates",
+    "back": "Retour"
   },
   "addItemForm": {
     "placeholder": "Ajouter un élément…",
@@ -225,5 +228,11 @@
     "trips": "Voyages",
     "templates": "Modèles",
     "account": "Compte"
+  },
+  "theme": {
+    "title": "Apparence",
+    "system": "Système",
+    "light": "Clair",
+    "dark": "Sombre"
   }
 }

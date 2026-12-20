@@ -25,12 +25,12 @@ export function BottomSheet({ open, onOpenChange, title, children }: Props) {
           className="fixed inset-x-0 top-0 z-50 flex items-end justify-center pt-6 md:items-center md:p-4"
           style={{ height: viewportHeight ?? "100dvh" }}
         >
-          <Dialog.Popup className="max-h-full w-full overflow-y-auto rounded-t-2xl bg-white px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl outline-none transition-[opacity,translate,scale] duration-200 data-[starting-style]:translate-y-full data-[ending-style]:translate-y-full motion-reduce:transition-none md:max-w-md md:rounded-2xl md:pt-4 md:pb-4 md:data-[starting-style]:translate-y-0 md:data-[starting-style]:scale-95 md:data-[starting-style]:opacity-0 md:data-[ending-style]:translate-y-0 md:data-[ending-style]:scale-95 md:data-[ending-style]:opacity-0">
+          <Dialog.Popup className="max-h-full w-full overflow-y-auto rounded-t-2xl bg-card px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-xl outline-none transition-[opacity,translate,scale] duration-200 data-[starting-style]:translate-y-full data-[ending-style]:translate-y-full motion-reduce:transition-none md:max-w-md md:rounded-2xl md:pt-4 md:pb-4 md:data-[starting-style]:translate-y-0 md:data-[starting-style]:scale-95 md:data-[starting-style]:opacity-0 md:data-[ending-style]:translate-y-0 md:data-[ending-style]:scale-95 md:data-[ending-style]:opacity-0">
             <div
               aria-hidden
-              className="mx-auto mb-3 h-1 w-10 rounded-full bg-gray-300 md:hidden"
+              className="mx-auto mb-3 h-1 w-10 rounded-full bg-muted-foreground/30 md:hidden"
             />
-            <Dialog.Title className="mb-4 text-lg font-semibold text-gray-900">
+            <Dialog.Title className="mb-4 text-lg font-semibold text-foreground">
               {title}
             </Dialog.Title>
             {children}

@@ -44,7 +44,7 @@ export function CreateTripForm({ templates, onSubmit, isPending }: Props) {
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder={t("namePlaceholder")}
-        className="w-full px-3 py-3 text-base border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500"
+        className="w-full px-3 py-3 text-base border border-input rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-muted-foreground"
         required
       />
       <input
@@ -52,7 +52,7 @@ export function CreateTripForm({ templates, onSubmit, isPending }: Props) {
         value={destination}
         onChange={(e) => setDestination(e.target.value)}
         placeholder={t("destinationPlaceholder")}
-        className="w-full px-3 py-3 text-base border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500"
+        className="w-full px-3 py-3 text-base border border-input rounded-lg text-foreground focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-muted-foreground"
       />
 
       <TemplatePicker
@@ -66,7 +66,7 @@ export function CreateTripForm({ templates, onSubmit, isPending }: Props) {
       <button
         type="submit"
         disabled={isPending}
-        className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 text-white text-sm font-medium rounded-lg transition-colors"
+        className="w-full py-3 bg-blue-600 hover:bg-blue-700 disabled:bg-blue-300 dark:disabled:bg-blue-900 text-white text-sm font-medium rounded-lg transition-colors"
       >
         {t("submit")}
       </button>

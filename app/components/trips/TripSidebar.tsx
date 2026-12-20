@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { Plus } from "lucide-react";
+import { ChevronRight, Plus } from "lucide-react";
 import { Template, Trip } from "@/app/types/trips";
 import { CreateTripVars } from "@/app/hooks/useTripMutations";
 import { CreateTripForm } from "./CreateTripForm";
@@ -50,20 +50,20 @@ export function TripSidebar({
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4 border-b border-gray-200 bg-white">
+      <div className="p-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4 border-b border-border bg-card">
         <div className="flex items-center justify-between">
-          <h1 className="text-xl font-bold text-gray-900">{t("title")}</h1>
+          <h1 className="text-xl font-bold text-foreground">{t("title")}</h1>
           {/* On mobile the tab bar takes over these links. */}
           <div className="hidden md:flex gap-3">
             <Link
               href="/templates"
-              className="text-sm text-gray-500 hover:text-gray-900"
+              className="text-sm text-muted-foreground hover:text-foreground"
             >
               {t("templates")}
             </Link>
             <Link
               href="/account"
-              className="text-sm text-gray-500 hover:text-gray-900"
+              className="text-sm text-muted-foreground hover:text-foreground"
             >
               {t("account")}
             </Link>
@@ -71,33 +71,33 @@ export function TripSidebar({
         </div>
       </div>
 
-      <nav className="flex-1 overflow-y-auto p-2 bg-gray-50">
+      <nav className="flex-1 overflow-y-auto p-2 bg-canvas">
         {listState === "loading" && (
           <div role="status" aria-label={t("loading")}>
             {[0, 1, 2].map((i) => (
               <div
                 key={i}
-                className="mb-2 rounded-xl border border-gray-200 bg-white px-4 py-4 animate-pulse motion-reduce:animate-none"
+                className="mb-2 rounded-xl border border-border bg-card px-4 py-4 animate-pulse motion-reduce:animate-none"
               >
-                <div className="h-5 w-2/5 rounded bg-gray-200" />
-                <div className="mt-1.5 h-4 w-1/4 rounded bg-gray-100" />
+                <div className="h-5 w-2/5 rounded bg-muted" />
+                <div className="mt-1.5 h-4 w-1/4 rounded bg-muted/60" />
               </div>
             ))}
           </div>
         )}
         {listState === "error" && (
           <div role="alert" className="mt-8 flex flex-col items-center gap-3">
-            <p className="text-sm text-gray-500">{t("loadFailed")}</p>
+            <p className="text-sm text-muted-foreground">{t("loadFailed")}</p>
             <button
               onClick={onRetry}
-              className="h-11 rounded-xl border border-gray-300 bg-white px-5 text-sm font-medium text-gray-700 active:bg-gray-100"
+              className="h-11 rounded-xl border border-input bg-card px-5 text-sm font-medium text-foreground/80 active:bg-muted"
             >
               {t("retry")}
             </button>
           </div>
         )}
         {listState === "ready" && trips.length === 0 && (
-          <p className="text-sm text-gray-400 text-center mt-8">
+          <p className="text-sm text-muted-foreground/70 text-center mt-8">
             {t("noTrips")}
           </p>
         )}
@@ -115,10 +115,11 @@ export function TripSidebar({
         )}
         {past.length > 0 && (
           <details className="group">
-            <summary className="cursor-pointer list-none px-1 py-2 text-xs font-semibold uppercase tracking-wide text-gray-400 hover:text-gray-600">
-              <span className="inline-block transition-transform group-open:rotate-90">
-                ▸
-              </span>{" "}
+            <summary className="cursor-pointer list-none px-1 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70 hover:text-muted-foreground">
+              <ChevronRight
+                aria-hidden
+                className="inline-block w-3.5 h-3.5 align-[-2px] transition-transform group-open:rotate-90"
+              />{" "}
               {t("past", { count: past.length })}
             </summary>
             {renderCards(past)}
@@ -127,7 +128,7 @@ export function TripSidebar({
       </nav>
 
       {/* At the bottom, within thumb reach; the list is what the screen opens on. */}
-      <div className="p-4 bg-white border-t border-gray-200">
+      <div className="p-4 bg-card border-t border-border">
         <button
           type="button"
           onClick={() => setIsCreating(true)}
@@ -160,7 +161,7 @@ export function TripSidebar({
 
 function SectionTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h2 className="px-1 py-2 text-xs font-semibold uppercase tracking-wide text-gray-400">
+    <h2 className="px-1 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground/70">
       {children}
     </h2>
   );

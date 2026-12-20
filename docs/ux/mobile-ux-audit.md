@@ -115,6 +115,8 @@ Done (2026-12-20): below md, a bottom tab bar (`AppTabBar`: Voyages, Modèles, C
 - Dark theme variables exist in `app/globals.css`, but components hardcode grays and white, so dark mode never applies.
 - `hover:` styles stay visible after a tap on mobile.
 
+Done (2026-12-20): the character icons (back arrow, remove cross, past-trips chevron, quantity steppers, the "+" in two template labels) are `lucide-react` icons, and the icon-only buttons that had no label now carry an `aria-label`. The "× 2" quantity on the Return tab stays as typography. Components use the theme tokens (`card`, `foreground`, `muted-foreground`, `border`, `input`, `destructive`) plus a new `canvas` token for page backgrounds, and dark mode follows the system setting by default. The Account page has an Appearance control (System, Light, Dark), stored per device in `localStorage`; a blocking script in `<head>` (`lib/theme.ts`) sets `data-theme` on `<html>` before the first paint, which `globals.css` and the `dark:` variant read. The status bar colour (`themeColor`) follows the header in both schemes. The brand blue and the green and red fills stay, with a lighter tone for blue and green text on dark backgrounds. Nothing was needed for `hover:`: Tailwind 4 only applies it under `@media (hover: hover)`, so it does not stick after a tap; the audit item predates the check. Side effect: light mode moves from Tailwind's slightly blue grays to shadcn's neutral grays, and input borders are a little lighter.
+
 ## Suggested order
 
 1. Point 6 (a few CSS classes), then points 2 and 3, which touch the most frequent gesture: filling and checking the list.

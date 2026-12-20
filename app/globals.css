@@ -2,10 +2,12 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* data-theme is set on <html> by THEME_SCRIPT (lib/theme.ts), from the user choice or the system. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
   --color-background: var(--background);
+  --color-canvas: var(--canvas);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-sans);
   --font-mono: var(--font-geist-mono);
@@ -49,9 +51,9 @@
 }
 
 body {
-  /* Non-black to prevent a flash when the keyboard opens. White like the headers:
-     iOS tints the status bar area from this colour, and a mismatch shows as a blurred band. */
-  background: #ffffff;
+  /* The header colour, not the canvas: iOS tints the status bar area from this colour,
+     and a mismatch shows as a blurred band. Also avoids a flash when the keyboard opens. */
+  background: var(--card);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 
@@ -63,6 +65,9 @@ input, select, textarea {
 }
 
 :root {
+  color-scheme: light;
+  /* Page background behind cards and headers. */
+  --canvas: oklch(0.97 0 0);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
@@ -97,7 +102,9 @@ input, select, textarea {
   --sidebar-ring: oklch(0.708 0 0);
 }
 
-.dark {
+[data-theme="dark"] {
+  color-scheme: dark;
+  --canvas: oklch(0.145 0 0);
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.205 0 0);

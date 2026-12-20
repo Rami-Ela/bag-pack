@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMessages, useTranslations } from "next-intl";
-import { CalendarDays, Trash2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, Trash2 } from "lucide-react";
 import { Category, Item, ItemPatch, Trip } from "@/app/types/trips";
 import { ItemRow } from "./ItemRow";
 import { ItemEditDialog } from "./ItemEditDialog";
@@ -57,7 +57,7 @@ function ProgressGauge({
   return (
     <div className="relative mt-3">
       {burstCount > 0 && <ConfettiBurst key={burstCount} />}
-      <div className="flex justify-between text-xs text-gray-500 mb-1">
+      <div className="flex justify-between text-xs text-muted-foreground mb-1">
         <span>{label}</span>
         <span>{percent}%</span>
       </div>
@@ -66,7 +66,7 @@ function ProgressGauge({
         aria-valuenow={percent}
         aria-valuemin={0}
         aria-valuemax={100}
-        className="h-2 bg-gray-100 rounded-full overflow-hidden"
+        className="h-2 bg-muted rounded-full overflow-hidden"
       >
         <div
           className={`h-full rounded-full transition-all duration-300 ${isComplete ? "bg-green-500" : "bg-blue-500"}`}
@@ -77,7 +77,7 @@ function ProgressGauge({
       {isComplete && (
         <p
           key={completeLabel}
-          className="mt-2 text-center text-sm font-medium text-green-600 animate-in fade-in zoom-in-50 duration-500 motion-reduce:animate-none"
+          className="mt-2 text-center text-sm font-medium text-green-600 dark:text-green-400 animate-in fade-in zoom-in-50 duration-500 motion-reduce:animate-none"
         >
           {completeLabel}
         </p>
@@ -176,30 +176,31 @@ export function TripDetail({
   return (
     <div className="flex flex-col h-full">
       {/* Header */}
-      <div className="px-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4 pb-3 bg-white border-b border-gray-200">
+      <div className="px-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4 pb-3 bg-card border-b border-border">
         <div
           className={`flex items-center gap-3 mb-3 ${hiddenWhileTyping ? "max-md:mb-0" : ""}`}
         >
           <button
             onClick={onBack}
-            className="md:hidden flex items-center justify-center w-9 h-9 rounded-full hover:bg-gray-100 text-gray-500 transition-colors text-lg"
+            aria-label={t("back")}
+            className="md:hidden flex items-center justify-center w-9 h-9 rounded-full hover:bg-muted text-muted-foreground transition-colors"
           >
-            ←
+            <ChevronLeft className="w-6 h-6" />
           </button>
           <div className="flex-1 min-w-0">
-            <h2 className="text-xl font-bold text-gray-900 leading-tight">
+            <h2 className="text-xl font-bold text-foreground leading-tight">
               {trip.name}
             </h2>
             {trip.destination && (
-              <p className="text-sm text-gray-500">📍 {trip.destination}</p>
+              <p className="text-sm text-muted-foreground">📍 {trip.destination}</p>
             )}
             {/* Dates are a subtitle, edited in a sheet: the header leaves its height to the list */}
             <button
               type="button"
               onClick={() => setIsEditingDates(true)}
               aria-label={t("editDates")}
-              className={`-ml-1 flex max-w-full items-center gap-1.5 rounded-md px-1 py-1 text-sm transition-colors hover:bg-gray-100 active:bg-gray-100 ${
-                datesLabel ? "text-gray-500" : "text-blue-600"
+              className={`-ml-1 flex max-w-full items-center gap-1.5 rounded-md px-1 py-1 text-sm transition-colors hover:bg-muted active:bg-muted ${
+                datesLabel ? "text-muted-foreground" : "text-blue-600 dark:text-blue-400"
               } ${hiddenWhileTyping}`}
             >
               <CalendarDays className="h-4 w-4 shrink-0" />
@@ -210,20 +211,20 @@ export function TripDetail({
             onClick={onDeleteTrip}
             aria-label={t("deleteTrip")}
             title={t("deleteTrip")}
-            className="shrink-0 flex items-center justify-center w-11 h-11 -mr-2 rounded-full text-red-500 hover:text-red-600 hover:bg-red-50 active:text-red-700 active:bg-red-50 transition-colors"
+            className="shrink-0 flex items-center justify-center w-11 h-11 -mr-2 rounded-full text-destructive hover:bg-destructive/10 active:bg-destructive/10 transition-colors"
           >
             <Trash2 className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className={`flex bg-gray-100 rounded-xl p-1 ${hiddenWhileTyping}`}>
+        <div className={`flex bg-muted rounded-xl p-1 ${hiddenWhileTyping}`}>
           <button
             onClick={() => setTab("packing")}
             className={`flex-1 py-2 text-sm font-medium rounded-lg transition-colors ${
               tab === "packing"
-                ? "bg-white text-gray-900 shadow-sm"
-                : "text-gray-500"
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground"
             }`}
           >
             {t("packingTab")}
@@ -232,8 +233,8 @@ export function TripDetail({
             onClick={() => setTab("return")}
             className={`flex-1 py-2 text-sm font-medium rounded-lg transition-colors ${
               tab === "return"
-                ? "bg-white text-gray-900 shadow-sm"
-                : "text-gray-500"
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground"
             }`}
           >
             {t("returnTab")}
@@ -262,16 +263,16 @@ export function TripDetail({
       {/* Items list */}
       <div
         ref={listRef}
-        className="flex-1 overflow-y-auto p-4 bg-gray-50 space-y-4"
+        className="flex-1 overflow-y-auto p-4 bg-canvas space-y-4"
       >
         {isEmpty ? (
-          <p className="text-center text-gray-400 mt-16 text-sm">
+          <p className="text-center text-muted-foreground/70 mt-16 text-sm">
             {trip.items.length === 0 ? t("noItems") : t("noPackedItems")}
           </p>
         ) : (
           groupByCategory(visibleItems).map(({ label, items }) => (
             <div key={label ?? "__uncategorized__"}>
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-gray-400 px-1 mb-2">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground/70 px-1 mb-2">
                 {label
                   ? (categoryTranslations[label] ?? label)
                   : (categoryTranslations["other"] ?? "Autre")}
@@ -302,7 +303,7 @@ export function TripDetail({
 
       {/* Add item form — packing tab only */}
       {tab === "packing" && (
-        <div className="p-4 bg-white border-t border-gray-200">
+        <div className="p-4 bg-card border-t border-border">
           <AddItemForm
             categories={categories}
             onSubmit={(vars) => {
