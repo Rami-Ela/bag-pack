@@ -61,6 +61,8 @@ Safari iOS zooms on any input under 16px, including in the installed app. These 
 
 This is the cheapest fix of the list.
 
+Done (2026-12-20): every native input and `select` is now at least 16px (`text-base`). Trip creation was already fixed with point 5; login, signup, account and the template editor (including its category `select`) followed. The add-item and edit-item inputs were already at 16px, and the shadcn `Select` and date picker triggers are buttons, which do not trigger the zoom.
+
 ## Medium priority
 
 ### 7. Touch targets are too small
