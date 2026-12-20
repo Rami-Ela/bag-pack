@@ -30,7 +30,8 @@
     "templates": "Modèles",
     "ongoing": "En cours",
     "upcoming": "À venir",
-    "past": "Terminés ({count})"
+    "past": "Terminés ({count})",
+    "newTrip": "Nouveau voyage"
   },
   "auth": {
     "namePlaceholder": "Nom (optionnel)",
@@ -69,7 +70,7 @@
     "destinationPlaceholder": "Destination (optionnelle)",
     "startDate": "Départ",
     "endDate": "Arrivée",
-    "submit": "+ Nouveau voyage"
+    "submit": "Créer le voyage"
   },
   "templatePicker": {
     "empty": "Aucun modèle : créez-en un pour préremplir vos voyages"
@@ -112,7 +113,10 @@
     "returnProgress": "{done} / {total} rapportés",
     "packingComplete": "🎉 Tout est prêt, bon voyage !",
     "returnComplete": "🏠 Ton sac est fait, bon retour !",
-    "deleteTrip": "Supprimer le voyage"
+    "deleteTrip": "Supprimer le voyage",
+    "editDates": "Dates du voyage",
+    "addDates": "Ajouter des dates",
+    "done": "OK"
   },
   "addItemForm": {
     "placeholder": "Ajouter un élément…",

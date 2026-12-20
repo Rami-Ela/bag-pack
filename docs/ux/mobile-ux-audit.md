@@ -48,6 +48,8 @@ Done (2026-12-20): the `PATCH` endpoint accepts `name`, `categoryId` and `quanti
 
 Suggestion: a "New trip" button opening a bottom sheet where only the name is required, and dates shown as a subtitle that opens an editor on tap.
 
+Done (2026-12-20): the home screen opens on the list, with a "New trip" button at the bottom that opens the creation form in a bottom sheet (shared `BottomSheet` component, centered dialog from md up). In the detail, the two date pickers became a subtitle line ("12 mars 2027 → 18 mars 2027", or "Ajouter des dates") that opens them in a bottom sheet. The creation form inputs moved to 16px on the way, since the sheet would otherwise trigger the iOS zoom. Not done: the add form stays below the list, where the thumb reaches it.
+
 ### 6. iOS zooms in on input focus
 
 Safari iOS zooms on any input under 16px, including in the installed app. These inputs use `text-sm` (14px):

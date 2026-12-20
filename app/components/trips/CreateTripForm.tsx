@@ -45,7 +45,7 @@ export function CreateTripForm({ templates, onSubmit, isPending }: Props) {
         value={name}
         onChange={(e) => setName(e.target.value)}
         placeholder={t("namePlaceholder")}
-        className="w-full px-3 py-3 text-sm border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500"
+        className="w-full px-3 py-3 text-base border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500"
         required
       />
       <input
@@ -53,7 +53,7 @@ export function CreateTripForm({ templates, onSubmit, isPending }: Props) {
         value={destination}
         onChange={(e) => setDestination(e.target.value)}
         placeholder={t("destinationPlaceholder")}
-        className="w-full px-3 py-3 text-sm border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500"
+        className="w-full px-3 py-3 text-base border border-gray-300 rounded-lg text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500 placeholder:text-gray-500"
       />
 
       <TemplatePicker

@@ -2,13 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMessages, useTranslations } from "next-intl";
-import { Trash2 } from "lucide-react";
+import { CalendarDays, Trash2 } from "lucide-react";
 import { Category, Item, ItemPatch, Trip } from "@/app/types/trips";
 import { ItemRow } from "./ItemRow";
 import { ItemEditDialog } from "./ItemEditDialog";
 import { AddItemForm } from "./AddItemForm";
 import { ConfettiBurst } from "./ConfettiBurst";
 import { DatePicker } from "@/app/components/ui/date-picker";
+import { BottomSheet } from "@/app/components/ui/bottom-sheet";
+import { formatTripDates } from "@/lib/trips/format";
+import { useVisualViewportHeight } from "@/app/hooks/useVisualViewportHeight";
 
 function groupByCategory(
   items: Item[],
@@ -126,10 +129,14 @@ export function TripDetail({
   >;
   const [tab, setTab] = useState<"packing" | "return">("packing");
   const [editingItem, setEditingItem] = useState<Item | null>(null);
+  const [isEditingDates, setIsEditingDates] = useState(false);
   // While the add-item input has focus, the keyboard leaves little height: on mobile the
   // header keeps only the title row (no dates, tabs or gauge) so the list stays visible.
+  // It folds once the keyboard is open, not on focus: folding while iOS pans the page to the
+  // input moved the input mid-pan and made the page jump.
   const [isTyping, setIsTyping] = useState(false);
-  const hiddenWhileTyping = isTyping ? "max-md:hidden" : "";
+  const keyboardOpen = useVisualViewportHeight() !== null;
+  const hiddenWhileTyping = isTyping && keyboardOpen ? "max-md:hidden" : "";
 
   // After an add, bring the new item into view. It is appended last to trip.items,
   // whatever category group it is rendered in.
@@ -166,6 +173,7 @@ export function TripDetail({
     });
   const changeEndDate = (value: string) =>
     onUpdateDates({ startDate: startDate || null, endDate: value });
+  const datesLabel = formatTripDates(trip);
 
   const isEmpty =
     trip.items.length === 0 ||
@@ -176,7 +184,7 @@ export function TripDetail({
       {/* Header */}
       <div className="px-4 pt-[max(1.5rem,env(safe-area-inset-top))] md:pt-4 pb-3 bg-white border-b border-gray-200">
         <div
-          className={`flex items-center gap-3 mb-3 ${isTyping ? "max-md:mb-0" : ""}`}
+          className={`flex items-center gap-3 mb-3 ${hiddenWhileTyping ? "max-md:mb-0" : ""}`}
         >
           <button
             onClick={onBack}
@@ -191,6 +199,18 @@ export function TripDetail({
             {trip.destination && (
               <p className="text-sm text-gray-500">📍 {trip.destination}</p>
             )}
+            {/* Dates are a subtitle, edited in a sheet: the header leaves its height to the list */}
+            <button
+              type="button"
+              onClick={() => setIsEditingDates(true)}
+              aria-label={t("editDates")}
+              className={`-ml-1 flex max-w-full items-center gap-1.5 rounded-md px-1 py-1 text-sm transition-colors hover:bg-gray-100 active:bg-gray-100 ${
+                datesLabel ? "text-gray-500" : "text-blue-600"
+              } ${hiddenWhileTyping}`}
+            >
+              <CalendarDays className="h-4 w-4 shrink-0" />
+              <span className="truncate">{datesLabel ?? t("addDates")}</span>
+            </button>
           </div>
           <button
             onClick={onDeleteTrip}
@@ -200,30 +220,6 @@ export function TripDetail({
           >
             <Trash2 className="w-5 h-5" />
           </button>
-        </div>
-
-        <div className={`grid grid-cols-2 gap-2 mb-3 ${hiddenWhileTyping}`}>
-          <div className="flex flex-col">
-            <span className="text-xs text-gray-500 mb-1 pl-1">
-              {t("startDate")}
-            </span>
-            <DatePicker
-              value={startDate}
-              onChange={changeStartDate}
-              placeholder={t("datePlaceholder")}
-            />
-          </div>
-          <div className="flex flex-col">
-            <span className="text-xs text-gray-500 mb-1 pl-1">
-              {t("endDate")}
-            </span>
-            <DatePicker
-              value={endDate}
-              onChange={changeEndDate}
-              minDate={startDate}
-              placeholder={t("datePlaceholder")}
-            />
-          </div>
         </div>
 
         {/* Tabs */}
@@ -324,6 +320,43 @@ export function TripDetail({
           />
         </div>
       )}
+
+      <BottomSheet
+        open={isEditingDates}
+        onOpenChange={setIsEditingDates}
+        title={t("editDates")}
+      >
+        <div className="grid grid-cols-2 gap-2">
+          <div className="flex flex-col">
+            <span className="text-xs text-gray-500 mb-1 pl-1">
+              {t("startDate")}
+            </span>
+            <DatePicker
+              value={startDate}
+              onChange={changeStartDate}
+              placeholder={t("datePlaceholder")}
+            />
+          </div>
+          <div className="flex flex-col">
+            <span className="text-xs text-gray-500 mb-1 pl-1">
+              {t("endDate")}
+            </span>
+            <DatePicker
+              value={endDate}
+              onChange={changeEndDate}
+              minDate={startDate}
+              placeholder={t("datePlaceholder")}
+            />
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={() => setIsEditingDates(false)}
+          className="mt-4 w-full py-3 bg-blue-600 hover:bg-blue-700 active:bg-blue-700 text-white text-base font-medium rounded-xl transition-colors"
+        >
+          {t("done")}
+        </button>
+      </BottomSheet>
 
       <ItemEditDialog
         item={editingItem}

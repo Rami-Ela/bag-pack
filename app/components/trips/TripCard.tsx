@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Trip } from '@/app/types/trips';
 import { tripPath } from '@/lib/trips/paths';
+import { formatTripDates } from '@/lib/trips/format';
 import { markOpenedFromList } from './trip-navigation';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 
 export function TripCard({ trip, isSelected }: Props) {
   const t = useTranslations('tripCard');
+  const dates = formatTripDates(trip);
 
   return (
     <div
@@ -33,18 +35,7 @@ export function TripCard({ trip, isSelected }: Props) {
         {trip.destination && (
           <p className="text-sm text-gray-400 mt-0.5">📍 {trip.destination}</p>
         )}
-        {(trip.startDate || trip.endDate) && (
-          <p className="text-sm text-gray-400 mt-0.5">
-            🗓️{' '}
-            {trip.startDate
-              ? new Date(trip.startDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
-              : ''}
-            {trip.startDate && trip.endDate && ' → '}
-            {trip.endDate
-              ? new Date(trip.endDate).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
-              : ''}
-          </p>
-        )}
+        {dates && <p className="text-sm text-gray-400 mt-0.5">🗓️ {dates}</p>}
         <p className="text-sm text-gray-400 mt-0.5">
           {t('itemCount', { count: trip.items?.length ?? 0 })}
         </p>
