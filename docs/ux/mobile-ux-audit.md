@@ -39,6 +39,8 @@ Done (2026-12-20): focus kept after submit, last category kept, `enterKeyHint` s
 
 The item `PATCH` endpoint only accepts the quantity (`app/api/trips/[tripId]/items/[itemId]/route.ts:15`). A typo or a wrong category means deleting the item and creating it again.
 
+Done (2026-12-20): the `PATCH` endpoint accepts `name`, `categoryId` and `quantity`, each optional. A pencil on the item row, next to the ✕, opens a dialog that only edits the name and category.
+
 ### 5. Screens open on forms instead of content
 
 - Home: the trip creation form (name, destination, template grid, two dates, button) is always shown above the list (`app/components/trips/TripSidebar.tsx:64`). With a few templates it takes half the screen.

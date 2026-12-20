@@ -188,5 +188,14 @@
     "tripDeleted": "« {name} » supprimé",
     "itemDeleted": "« {name} » supprimé",
     "undo": "Annuler"
+  },
+  "itemRow": {
+    "edit": "Modifier"
+  },
+  "itemEditDialog": {
+    "title": "Modifier l'élément",
+    "name": "Nom",
+    "category": "Catégorie",
+    "save": "Enregistrer"
   }
 }

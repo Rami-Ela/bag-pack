@@ -12,11 +12,56 @@ export async function PATCH(
     if (!userId) return unauthorized();
 
     const { tripId, itemId } = await params;
-    const { quantity } = await req.json();
+    // Every field is optional: only those present in the body are changed.
+    // categoryId null moves the item to "Other".
+    const { name, categoryId, quantity } = await req.json();
+    const data: { name?: string; categoryId?: string | null; quantity?: number } =
+      {};
 
-    if (typeof quantity !== "number" || quantity < 1) {
+    if (name !== undefined) {
+      if (typeof name !== "string" || !name.trim()) {
+        return NextResponse.json(
+          { error: "name must be a non-empty string" },
+          { status: 400 },
+        );
+      }
+      data.name = name.trim();
+    }
+
+    if (quantity !== undefined) {
+      if (!Number.isInteger(quantity) || quantity < 1) {
+        return NextResponse.json(
+          { error: "quantity must be an integer >= 1" },
+          { status: 400 },
+        );
+      }
+      data.quantity = quantity;
+    }
+
+    if (categoryId !== undefined) {
+      if (categoryId !== null && typeof categoryId !== "string") {
+        return NextResponse.json(
+          { error: "categoryId must be a string or null" },
+          { status: 400 },
+        );
+      }
+      if (
+        categoryId &&
+        !(await prisma.itemCategory.findFirst({
+          where: { id: categoryId, userId },
+        }))
+      ) {
+        return NextResponse.json(
+          { error: "Category not found" },
+          { status: 404 },
+        );
+      }
+      data.categoryId = categoryId;
+    }
+
+    if (Object.keys(data).length === 0) {
       return NextResponse.json(
-        { error: "quantity must be >= 1" },
+        { error: "nothing to update: name, categoryId or quantity expected" },
         { status: 400 },
       );
     }
@@ -30,13 +75,13 @@ export async function PATCH(
 
     const updated = await prisma.packingListItem.update({
       where: { id: itemId },
-      data: { quantity },
+      data,
       include: { category: { select: { id: true, name: true } } },
     });
 
     return NextResponse.json(updated);
   } catch (error) {
-    console.error("Error updating item quantity:", error);
+    console.error("Error updating item:", error);
     return NextResponse.json(
       { error: "Failed to update item" },
       { status: 500 },

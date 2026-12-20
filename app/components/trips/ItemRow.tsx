@@ -1,6 +1,7 @@
 'use client';
 
-import { useMessages } from 'next-intl';
+import { useMessages, useTranslations } from 'next-intl';
+import { Pencil } from 'lucide-react';
 import { Item } from '@/app/types/trips';
 import { CheckIcon } from './CheckIcon';
 
@@ -8,12 +9,14 @@ interface Props {
   item: Item;
   tab: 'packing' | 'return';
   onToggle: () => void;
+  onEdit: () => void;
   onDelete: () => void;
   onUpdateQuantity: (quantity: number) => void;
 }
 
-export function ItemRow({ item, tab, onToggle, onDelete, onUpdateQuantity }: Props) {
+export function ItemRow({ item, tab, onToggle, onEdit, onDelete, onUpdateQuantity }: Props) {
   const checked = tab === 'packing' ? item.packed : item.broughtBack;
+  const t = useTranslations('itemRow');
   const messages = useMessages();
   const presets = (messages?.presets ?? {}) as Record<string, string>;
   const displayName = presets[item.name] ?? item.name;
@@ -69,8 +72,16 @@ export function ItemRow({ item, tab, onToggle, onDelete, onUpdateQuantity }: Pro
             +
           </button>
           <button
+            onClick={onEdit}
+            aria-label={t('edit')}
+            title={t('edit')}
+            className="ml-1 w-9 h-9 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 active:bg-gray-100 transition-colors"
+          >
+            <Pencil className="w-4 h-4" />
+          </button>
+          <button
             onClick={onDelete}
-            className="ml-1 w-8 h-8 flex items-center justify-center text-gray-300 hover:text-red-400 active:text-red-500 transition-colors"
+            className="w-8 h-8 flex items-center justify-center text-gray-300 hover:text-red-400 active:text-red-500 transition-colors"
           >
             ✕
           </button>

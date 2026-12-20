@@ -27,7 +27,7 @@ export function TripView({ tripId }: { tripId: string }) {
     togglePackedMutation,
     toggleBroughtBackMutation,
     updateTripDatesMutation,
-    updateQuantityMutation,
+    updateItemMutation,
   } = useTripMutations();
   const { deleteTrip, deleteItem } = useDeferredDeletion();
 
@@ -63,8 +63,8 @@ export function TripView({ tripId }: { tripId: string }) {
         backToList();
         deleteTrip(trip);
       }}
-      onUpdateQuantity={(item, quantity) =>
-        updateQuantityMutation.mutate({ tripId: trip.id, item, quantity })
+      onUpdateItem={(item, patch) =>
+        updateItemMutation.mutate({ tripId: trip.id, itemId: item.id, patch })
       }
       onUpdateDates={(dates) =>
         updateTripDatesMutation.mutate({ tripId: trip.id, ...dates })

@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Category, Item, Trip } from "@/app/types/trips";
+import { Category, Item, ItemPatch, Trip } from "@/app/types/trips";
 import { TRIPS_KEY } from "@/app/hooks/useTrips";
 import { tripPath } from "@/lib/trips/paths";
 import {
@@ -192,25 +192,41 @@ export function useTripMutations() {
     ),
   });
 
-  const updateQuantityMutation = useMutation({
-    mutationFn: (vars: { tripId: string; item: Item; quantity: number }) =>
-      fetch(`/api/trips/${vars.tripId}/items/${vars.item.id}`, {
+  const updateItemMutation = useMutation({
+    mutationFn: (vars: { tripId: string; itemId: string; patch: ItemPatch }) =>
+      fetch(`/api/trips/${vars.tripId}/items/${vars.itemId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quantity: vars.quantity }),
-      }).then((r) => r.json()),
-    ...optimistic(TRIPS_KEY, (trips, { tripId, item, quantity }) =>
-      trips.map((t) =>
+        body: JSON.stringify(vars.patch),
+      }).then((r) => {
+        if (!r.ok) throw new Error(`PATCH item failed with ${r.status}`);
+        return r.json();
+      }),
+    ...optimistic(TRIPS_KEY, (trips, { tripId, itemId, patch }) => {
+      const { categoryId, ...fields } = patch;
+      return trips.map((t) =>
         t.id === tripId
           ? {
               ...t,
               items: t.items.map((i) =>
-                i.id === item.id ? { ...i, quantity } : i,
+                i.id === itemId
+                  ? {
+                      ...i,
+                      ...fields,
+                      // Moved to its new category group right away, not after the refetch
+                      ...(categoryId !== undefined && {
+                        category:
+                          queryClient
+                            .getQueryData<Category[]>(["categories"])
+                            ?.find((c) => c.id === categoryId) ?? null,
+                      }),
+                    }
+                  : i,
               ),
             }
           : t,
-      ),
-    ),
+      );
+    }),
   });
 
   return {
@@ -219,6 +235,6 @@ export function useTripMutations() {
     togglePackedMutation,
     toggleBroughtBackMutation,
     updateTripDatesMutation,
-    updateQuantityMutation,
+    updateItemMutation,
   };
 }

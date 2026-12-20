@@ -3,8 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { useMessages, useTranslations } from "next-intl";
 import { Trash2 } from "lucide-react";
-import { Category, Item, Trip } from "@/app/types/trips";
+import { Category, Item, ItemPatch, Trip } from "@/app/types/trips";
 import { ItemRow } from "./ItemRow";
+import { ItemEditDialog } from "./ItemEditDialog";
 import { AddItemForm } from "./AddItemForm";
 import { ConfettiBurst } from "./ConfettiBurst";
 import { DatePicker } from "@/app/components/ui/date-picker";
@@ -97,7 +98,7 @@ interface Props {
   onToggleBroughtBack: (item: Item) => void;
   onDeleteItem: (item: Item) => void;
   onDeleteTrip: () => void;
-  onUpdateQuantity: (item: Item, quantity: number) => void;
+  onUpdateItem: (item: Item, patch: ItemPatch) => void;
   onUpdateDates: (dates: {
     startDate: string | null;
     endDate: string | null;
@@ -114,7 +115,7 @@ export function TripDetail({
   onToggleBroughtBack,
   onDeleteItem,
   onDeleteTrip,
-  onUpdateQuantity,
+  onUpdateItem,
   onUpdateDates,
 }: Props) {
   const t = useTranslations("tripDetail");
@@ -124,6 +125,7 @@ export function TripDetail({
     string
   >;
   const [tab, setTab] = useState<"packing" | "return">("packing");
+  const [editingItem, setEditingItem] = useState<Item | null>(null);
   // While the add-item input has focus, the keyboard leaves little height: on mobile the
   // header keeps only the title row (no dates, tabs or gauge) so the list stays visible.
   const [isTyping, setIsTyping] = useState(false);
@@ -295,8 +297,11 @@ export function TripDetail({
                         ? onTogglePacked(item)
                         : onToggleBroughtBack(item)
                     }
+                    onEdit={() => setEditingItem(item)}
                     onDelete={() => onDeleteItem(item)}
-                    onUpdateQuantity={(qty) => onUpdateQuantity(item, qty)}
+                    onUpdateQuantity={(quantity) =>
+                      onUpdateItem(item, { quantity })
+                    }
                   />
                 ))}
               </div>
@@ -319,6 +324,13 @@ export function TripDetail({
           />
         </div>
       )}
+
+      <ItemEditDialog
+        item={editingItem}
+        categories={categories}
+        onClose={() => setEditingItem(null)}
+        onSave={onUpdateItem}
+      />
     </div>
   );
 }

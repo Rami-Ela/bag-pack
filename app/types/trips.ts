@@ -36,3 +36,10 @@ export interface Trip {
   endDate: string | null;
   items: Item[];
 }
+
+// Fields of an item that can be changed after creation; absent ones are left as they are.
+export interface ItemPatch {
+  name?: string;
+  categoryId?: string | null;
+  quantity?: number;
+}
