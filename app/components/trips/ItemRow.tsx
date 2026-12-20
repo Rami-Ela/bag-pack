@@ -1,23 +1,30 @@
-'use client';
+"use client";
 
-import { useMessages, useTranslations } from 'next-intl';
-import { Ellipsis } from 'lucide-react';
-import { Item } from '@/app/types/trips';
-import { CheckIcon } from './CheckIcon';
-import { SwipeToDelete } from './SwipeToDelete';
+import { useMessages, useTranslations } from "next-intl";
+import { Ellipsis } from "lucide-react";
+import { Item } from "@/app/types/trips";
+import { CheckIcon } from "./CheckIcon";
+import { SwipeToDelete } from "./SwipeToDelete";
 
 interface Props {
   item: Item;
-  tab: 'packing' | 'return';
+  tab: "packing" | "return";
   onToggle: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onUpdateQuantity: (quantity: number) => void;
 }
 
-export function ItemRow({ item, tab, onToggle, onEdit, onDelete, onUpdateQuantity }: Props) {
-  const checked = tab === 'packing' ? item.packed : item.broughtBack;
-  const t = useTranslations('itemRow');
+export function ItemRow({
+  item,
+  tab,
+  onToggle,
+  onEdit,
+  onDelete,
+  onUpdateQuantity,
+}: Props) {
+  const checked = tab === "packing" ? item.packed : item.broughtBack;
+  const t = useTranslations("itemRow");
   const messages = useMessages();
   const presets = (messages?.presets ?? {}) as Record<string, string>;
   const displayName = presets[item.name] ?? item.name;
@@ -34,50 +41,52 @@ export function ItemRow({ item, tab, onToggle, onEdit, onDelete, onUpdateQuantit
         <span
           className={`shrink-0 w-7 h-7 rounded-full border-2 flex items-center justify-center transition-colors ${
             checked
-              ? tab === 'packing'
-                ? 'bg-green-500 border-green-500 text-white'
-                : 'bg-blue-500 border-blue-500 text-white'
-              : 'border-gray-300'
+              ? tab === "packing"
+                ? "bg-green-500 border-green-500 text-white"
+                : "bg-blue-500 border-blue-500 text-white"
+              : "border-gray-300"
           }`}
         >
           {checked && <CheckIcon />}
         </span>
 
-        <span className={`font-medium transition-colors ${checked ? 'text-gray-300 line-through' : 'text-gray-900'}`}>
+        <span
+          className={`font-medium transition-colors ${checked ? "text-gray-300 line-through" : "text-gray-900"}`}
+        >
           {displayName}
         </span>
       </button>
 
-      {tab === 'return' && (
+      {tab === "return" && (
         <span className="shrink-0 text-sm text-gray-400 font-medium tabular-nums">
           × {item.quantity}
         </span>
       )}
 
-      {tab === 'packing' && (
-        <div className="flex items-center gap-1 shrink-0">
+      {tab === "packing" && (
+        <div className="flex items-center shrink-0">
           <button
             onClick={() => onUpdateQuantity(item.quantity - 1)}
             disabled={item.quantity <= 1}
-            aria-label={t('decrease')}
-            className="w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-base"
+            aria-label={t("decrease")}
+            className="w-9 h-9 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 disabled:opacity-30 disabled:cursor-not-allowed transition-colors text-lg"
           >
             −
           </button>
-          <span className="w-5 text-center text-sm text-gray-600 font-medium tabular-nums">
+          <span className="min-w-4 text-center text-sm text-gray-600 font-medium tabular-nums">
             {item.quantity}
           </span>
           <button
             onClick={() => onUpdateQuantity(item.quantity + 1)}
-            aria-label={t('increase')}
-            className="w-7 h-7 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors text-base"
+            aria-label={t("increase")}
+            className="w-9 h-9 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 hover:bg-gray-100 transition-colors text-lg"
           >
             +
           </button>
           <button
             onClick={onEdit}
-            aria-label={t('edit')}
-            title={t('edit')}
+            aria-label={t("edit")}
+            title={t("edit")}
             className="ml-1 w-9 h-9 flex items-center justify-center rounded-full text-gray-400 hover:text-gray-700 active:bg-gray-100 transition-colors"
           >
             <Ellipsis className="w-5 h-5" />
@@ -88,5 +97,11 @@ export function ItemRow({ item, tab, onToggle, onEdit, onDelete, onUpdateQuantit
   );
 
   // Deleting is only offered while packing, like the other item actions.
-  return tab === 'packing' ? <SwipeToDelete deleteLabel={t('delete')} onDelete={onDelete}>{card}</SwipeToDelete> : card;
+  return tab === "packing" ? (
+    <SwipeToDelete deleteLabel={t("delete")} onDelete={onDelete}>
+      {card}
+    </SwipeToDelete>
+  ) : (
+    card
+  );
 }
