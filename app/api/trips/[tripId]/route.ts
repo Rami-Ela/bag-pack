@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { unauthorized } from "@/lib/auth/api";
+import { getTripAccess } from "@/lib/trips/access";
+import { toTripDto, tripInclude } from "@/lib/trips/serialize";
 import { NextRequest, NextResponse } from "next/server";
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -33,8 +35,9 @@ export async function PATCH(
       );
     }
 
-    const trip = await prisma.trip.findFirst({ where: { id: tripId, userId } });
-    if (!trip) {
+    // Dates are owner-only; a member gets the same 404 as a stranger.
+    const access = await getTripAccess(tripId, userId);
+    if (access?.role !== "owner") {
       return NextResponse.json({ error: "Trip not found" }, { status: 404 });
     }
 
@@ -45,15 +48,10 @@ export async function PATCH(
         startDate: startDate ? new Date(startDate) : null,
         endDate: endDate ? new Date(endDate) : null,
       },
-      include: {
-        items: {
-          include: { category: { select: { id: true, name: true } } },
-          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        },
-      },
+      include: tripInclude,
     });
 
-    return NextResponse.json(updated);
+    return NextResponse.json(toTripDto(updated, userId));
   } catch (error) {
     console.error("Error updating trip dates:", error);
     return NextResponse.json(
@@ -73,9 +71,9 @@ export async function DELETE(
 
     const { tripId } = await params;
 
-    const trip = await prisma.trip.findFirst({ where: { id: tripId, userId } });
-
-    if (!trip) {
+    // Deletion is owner-only; a member gets the same 404 as a stranger.
+    const access = await getTripAccess(tripId, userId);
+    if (access?.role !== "owner") {
       return NextResponse.json({ error: "Trip not found" }, { status: 404 });
     }
 

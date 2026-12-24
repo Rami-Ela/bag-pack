@@ -11,9 +11,11 @@ const INPUT_CLASS =
 
 interface Props {
   mode: "login" | "signup";
+  // Well-formed invite token: joining happens right after authentication.
+  invite?: string;
 }
 
-export function AuthForm({ mode }: Props) {
+export function AuthForm({ mode, invite }: Props) {
   const t = useTranslations("auth");
   const [state, action, isPending] = useActionState<AuthFormState, FormData>(
     mode === "login" ? login : signup,
@@ -30,6 +32,7 @@ export function AuthForm({ mode }: Props) {
           {t(`${mode}.title`)}
         </h1>
 
+        {invite && <input type="hidden" name="invite" value={invite} />}
         {mode === "signup" && (
           <input
             name="name"
@@ -70,7 +73,7 @@ export function AuthForm({ mode }: Props) {
 
         <p className="text-sm text-muted-foreground text-center">
           <Link
-            href={mode === "login" ? "/signup" : "/login"}
+            href={`${mode === "login" ? "/signup" : "/login"}${invite ? `?invite=${invite}` : ""}`}
             className="text-blue-600 dark:text-blue-400 hover:underline"
           >
             {t(`${mode}.switch`)}

@@ -1,17 +1,13 @@
-import { createHash, randomBytes } from "node:crypto";
 import { cache } from "react";
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/prisma";
 import { SESSION_COOKIE } from "./cookie";
+import { generateToken, hashToken } from "./token";
 
 const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 
-function hashToken(token: string): string {
-  return createHash("sha256").update(token).digest("hex");
-}
-
 export async function createSession(userId: string): Promise<void> {
-  const token = randomBytes(32).toString("base64url");
+  const token = generateToken();
   const expiresAt = new Date(Date.now() + SESSION_DURATION_MS);
   await prisma.session.create({
     data: { id: hashToken(token), userId, expiresAt },

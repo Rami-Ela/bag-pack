@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { unauthorized } from "@/lib/auth/api";
+import { getTripAccess } from "@/lib/trips/access";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function PATCH(
@@ -21,10 +22,11 @@ export async function PATCH(
       );
     }
 
-    // Verify item exists and belongs to a trip of the current user
-    const item = await prisma.packingListItem.findFirst({
-      where: { id: itemId, tripId, trip: { userId } },
-    });
+    // Item belongs to a trip the user can access.
+    const access = await getTripAccess(tripId, userId);
+    const item =
+      access &&
+      (await prisma.packingListItem.findFirst({ where: { id: itemId, tripId } }));
 
     if (!item) {
       return NextResponse.json({ error: "Item not found" }, { status: 404 });

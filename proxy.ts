@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { SESSION_COOKIE } from "@/lib/auth/cookie";
 
 const PUBLIC_PATHS = ["/login", "/signup"];
+// Invite pages are readable logged out: they lead to signup with the token.
+const PUBLIC_PREFIXES = ["/join/"];
 // Called by Vercel Cron without a session; these routes check CRON_SECRET themselves.
 const CRON_PREFIX = "/api/cron/";
 
@@ -12,6 +14,7 @@ export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   if (
     PUBLIC_PATHS.includes(pathname) ||
+    PUBLIC_PREFIXES.some((prefix) => pathname.startsWith(prefix)) ||
     pathname.startsWith(CRON_PREFIX) ||
     req.cookies.has(SESSION_COOKIE)
   ) {

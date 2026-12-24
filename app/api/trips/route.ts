@@ -1,6 +1,8 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { unauthorized } from "@/lib/auth/api";
+import { accessibleTripsWhere } from "@/lib/trips/access";
+import { toTripDto, tripInclude } from "@/lib/trips/serialize";
 import { NextRequest, NextResponse } from "next/server";
 
 function tripDurationDays(
@@ -18,17 +20,12 @@ export async function GET() {
     if (!userId) return unauthorized();
 
     const trips = await prisma.trip.findMany({
-      where: { userId },
-      include: {
-        items: {
-          include: { category: { select: { id: true, name: true } } },
-          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        },
-      },
+      where: accessibleTripsWhere(userId),
+      include: tripInclude,
       orderBy: { createdAt: "desc" },
     });
 
-    return NextResponse.json(trips);
+    return NextResponse.json(trips.map((trip) => toTripDto(trip, userId)));
   } catch (error) {
     console.error("Error fetching trips:", error);
     return NextResponse.json(
@@ -80,15 +77,10 @@ export async function POST(req: NextRequest) {
           })),
         },
       },
-      include: {
-        items: {
-          include: { category: { select: { id: true, name: true } } },
-          orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        },
-      },
+      include: tripInclude,
     });
 
-    return NextResponse.json(trip, { status: 201 });
+    return NextResponse.json(toTripDto(trip, userId), { status: 201 });
   } catch (error) {
     console.error("Error creating trip:", error);
     return NextResponse.json(

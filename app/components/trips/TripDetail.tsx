@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useMessages, useTranslations } from "next-intl";
-import { CalendarDays, ChevronLeft, Trash2 } from "lucide-react";
+import { CalendarDays, ChevronLeft, Trash2, Users } from "lucide-react";
 import { Category, Item, ItemPatch, Trip } from "@/app/types/trips";
 import { ItemRow } from "./ItemRow";
 import { ItemEditDialog } from "./ItemEditDialog";
@@ -105,6 +105,7 @@ interface Props {
     startDate: string | null;
     endDate: string | null;
   }) => void;
+  onOpenParticipants: () => void;
 }
 
 export function TripDetail({
@@ -119,6 +120,7 @@ export function TripDetail({
   onDeleteTrip,
   onUpdateItem,
   onUpdateDates,
+  onOpenParticipants,
 }: Props) {
   const t = useTranslations("tripDetail");
   const messages = useMessages();
@@ -169,6 +171,10 @@ export function TripDetail({
   // Moving the start past the end drags the end along, so the range stays valid.
   const datesLabel = formatTripDates(trip);
 
+  const isShared = trip.members.length > 0 || !trip.isOwner;
+  // The participants sheet needs a saved trip (the invite is created against its id).
+  const canShare = !trip.id.startsWith("temp-");
+
   const isEmpty =
     trip.items.length === 0 ||
     (tab === "return" && trip.items.every((i) => !i.packed));
@@ -194,27 +200,55 @@ export function TripDetail({
             {trip.destination && (
               <p className="text-sm text-muted-foreground">📍 {trip.destination}</p>
             )}
-            {/* Dates are a subtitle, edited in a sheet: the header leaves its height to the list */}
+            {/* Dates are a subtitle, edited in a sheet: the header leaves its height to the list.
+                Only the owner edits them; members see them as plain text. */}
+            {trip.isOwner ? (
+              <button
+                type="button"
+                onClick={() => setIsEditingDates(true)}
+                aria-label={t("editDates")}
+                className={`-ml-1 flex max-w-full items-center gap-1.5 rounded-md px-1 py-1 text-sm transition-colors hover:bg-muted active:bg-muted ${
+                  datesLabel ? "text-muted-foreground" : "text-blue-600 dark:text-blue-400"
+                } ${hiddenWhileTyping}`}
+              >
+                <CalendarDays className="h-4 w-4 shrink-0" />
+                <span className="truncate">{datesLabel ?? t("addDates")}</span>
+              </button>
+            ) : (
+              datesLabel && (
+                <p
+                  className={`flex max-w-full items-center gap-1.5 py-1 text-sm text-muted-foreground ${hiddenWhileTyping}`}
+                >
+                  <CalendarDays className="h-4 w-4 shrink-0" />
+                  <span className="truncate">{datesLabel}</span>
+                </p>
+              )
+            )}
+          </div>
+          {canShare && (
             <button
               type="button"
-              onClick={() => setIsEditingDates(true)}
-              aria-label={t("editDates")}
-              className={`-ml-1 flex max-w-full items-center gap-1.5 rounded-md px-1 py-1 text-sm transition-colors hover:bg-muted active:bg-muted ${
-                datesLabel ? "text-muted-foreground" : "text-blue-600 dark:text-blue-400"
-              } ${hiddenWhileTyping}`}
+              onClick={onOpenParticipants}
+              aria-label={t("participants")}
+              title={t("participants")}
+              className={`shrink-0 flex items-center justify-center gap-1 h-11 min-w-11 px-2 rounded-full text-muted-foreground hover:bg-muted active:bg-muted transition-colors ${trip.isOwner ? "" : "-mr-2"}`}
             >
-              <CalendarDays className="h-4 w-4 shrink-0" />
-              <span className="truncate">{datesLabel ?? t("addDates")}</span>
+              <Users className="w-5 h-5" />
+              {isShared && (
+                <span className="text-sm font-medium">{trip.members.length + 1}</span>
+              )}
             </button>
-          </div>
-          <button
-            onClick={onDeleteTrip}
-            aria-label={t("deleteTrip")}
-            title={t("deleteTrip")}
-            className="shrink-0 flex items-center justify-center w-11 h-11 -mr-2 rounded-full text-destructive hover:bg-destructive/10 active:bg-destructive/10 transition-colors"
-          >
-            <Trash2 className="w-5 h-5" />
-          </button>
+          )}
+          {trip.isOwner && (
+            <button
+              onClick={onDeleteTrip}
+              aria-label={t("deleteTrip")}
+              title={t("deleteTrip")}
+              className="shrink-0 flex items-center justify-center w-11 h-11 -mr-2 rounded-full text-destructive hover:bg-destructive/10 active:bg-destructive/10 transition-colors"
+            >
+              <Trash2 className="w-5 h-5" />
+            </button>
+          )}
         </div>
 
         {/* Tabs */}

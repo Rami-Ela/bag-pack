@@ -24,6 +24,7 @@ model User {
   tripTemplates     TripTemplate[]
   sessions          Session[]
   pushSubscriptions PushSubscription[]
+  tripMemberships   TripMember[]
 
   @@map("users")
 }
@@ -68,10 +69,41 @@ model Trip {
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
-  items PackingListItem[]
+  items   PackingListItem[]
+  members TripMember[]
+  invites TripInvite[]
 
   @@index([userId])
   @@map("trips")
+}
+
+// Trip.userId stays the owner; members are the other users with access.
+model TripMember {
+  id        String   @id @default(cuid())
+  tripId    String
+  trip      Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([tripId, userId])
+  @@index([userId])
+  @@map("trip_members")
+}
+
+// Only the token's SHA-256 is stored, like Session.
+model TripInvite {
+  id          String    @id @default(cuid())
+  tripId      String
+  trip        Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  tokenHash   String    @unique
+  createdById String
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([tripId])
+  @@map("trip_invites")
 }
 
 model ItemCategory {

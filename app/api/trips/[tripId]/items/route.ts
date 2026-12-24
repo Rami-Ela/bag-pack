@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { unauthorized } from "@/lib/auth/api";
+import { getTripAccess } from "@/lib/trips/access";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(
@@ -18,15 +19,16 @@ export async function POST(
       return NextResponse.json({ error: "name is required" }, { status: 400 });
     }
 
-    const trip = await prisma.trip.findFirst({ where: { id: tripId, userId } });
-    if (!trip) {
+    const access = await getTripAccess(tripId, userId);
+    if (!access) {
       return NextResponse.json({ error: "Trip not found" }, { status: 404 });
     }
 
+    // Items on a trip use its owner's categories, whoever adds them.
     if (
       categoryId &&
       !(await prisma.itemCategory.findFirst({
-        where: { id: categoryId, userId },
+        where: { id: categoryId, userId: access.ownerId },
       }))
     ) {
       return NextResponse.json(

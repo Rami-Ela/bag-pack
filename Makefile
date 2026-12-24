@@ -1,4 +1,4 @@
-.PHONY: install start stop dev build db-start db-stop db-delete db-reset migrate studio
+.PHONY: install start stop dev build db-start db-stop db-delete db-reset migrate studio test
 
 install:
 	npm install
@@ -31,3 +31,6 @@ studio:
 
 lint:
 	npm run lint
+
+test: db-start
+	npm test

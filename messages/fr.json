@@ -21,6 +21,10 @@
     "tripReminder": {
       "title": "Départ demain : {name}",
       "body": "Pense à préparer tes affaires !"
+    },
+    "tripJoined": {
+      "title": "{name} a rejoint ta liste",
+      "body": "« {trip} » se prépare à plusieurs."
     }
   },
   "sidebar": {
@@ -104,7 +108,8 @@
     "discardConfirm": "Abandonner les modifications non enregistrées ?"
   },
   "tripCard": {
-    "itemCount": "{count, plural, =0 {Aucun élément} =1 {1 élément} other {# éléments}}"
+    "itemCount": "{count, plural, =0 {Aucun élément} =1 {1 élément} other {# éléments}}",
+    "shared": "Partagé"
   },
   "tripDetail": {
     "packingTab": "🧳 Préparation",
@@ -118,7 +123,8 @@
     "deleteTrip": "Supprimer le voyage",
     "editDates": "Dates du voyage",
     "addDates": "Ajouter des dates",
-    "back": "Retour"
+    "back": "Retour",
+    "participants": "Participants"
   },
   "addItemForm": {
     "placeholder": "Ajouter un élément…",
@@ -235,5 +241,27 @@
     "system": "Système",
     "light": "Clair",
     "dark": "Sombre"
+  },
+  "join": {
+    "title": "Rejoindre « {name} »",
+    "sharedBy": "Liste partagée par {name}",
+    "sharedNoName": "On t'invite à préparer ce voyage ensemble.",
+    "createAccount": "Créer un compte",
+    "haveAccount": "J'ai déjà un compte",
+    "joinButton": "Rejoindre",
+    "joinError": "Impossible de rejoindre la liste. Réessaie.",
+    "invalidTitle": "Lien invalide",
+    "invalidBody": "Ce lien a expiré ou a été désactivé. Demande un nouveau lien à la personne qui t'a invité.",
+    "backHome": "Retour à l'accueil"
+  },
+  "participants": {
+    "title": "Participants",
+    "owner": "organisateur",
+    "sendLink": "Envoyer le lien d'invitation",
+    "shareTitle": "Préparons « {name} » ensemble",
+    "linkCopied": "Lien copié",
+    "disableLinks": "Désactiver les liens",
+    "remove": "Retirer",
+    "leave": "Quitter le voyage"
   }
 }

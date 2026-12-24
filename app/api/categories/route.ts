@@ -1,15 +1,27 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { unauthorized } from "@/lib/auth/api";
+import { getTripAccess } from "@/lib/trips/access";
 import { NextRequest, NextResponse } from "next/server";
 
-export async function GET() {
+// With ?tripId=, the trip owner's categories (items on a trip use them); otherwise the caller's.
+export async function GET(req: NextRequest) {
   try {
     const userId = await getCurrentUserId();
     if (!userId) return unauthorized();
 
+    let ownerId = userId;
+    const tripId = req.nextUrl.searchParams.get("tripId");
+    if (tripId !== null) {
+      const access = await getTripAccess(tripId, userId);
+      if (!access) {
+        return NextResponse.json({ error: "Trip not found" }, { status: 404 });
+      }
+      ownerId = access.ownerId;
+    }
+
     const categories = await prisma.itemCategory.findMany({
-      where: { userId },
+      where: { userId: ownerId },
       orderBy: { name: "asc" },
       select: { id: true, name: true, color: true },
     });

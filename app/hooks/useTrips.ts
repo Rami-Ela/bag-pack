@@ -11,7 +11,7 @@ import {
 
 export const TRIPS_KEY = ["trips"] as const;
 
-export function useTrips() {
+export function useTrips(options: { refetchInterval?: number } = {}) {
   // Filtered here rather than in the cache, so a refetch during the undo window cannot bring it back.
   const pendingDeletion = usePendingDeletion();
   const select = useCallback(
@@ -26,5 +26,6 @@ export function useTrips() {
     queryKey: TRIPS_KEY,
     queryFn: () => fetchJson<Trip[]>("/api/trips"),
     select,
+    ...options,
   });
 }

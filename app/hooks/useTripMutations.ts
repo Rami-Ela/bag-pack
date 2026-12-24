@@ -54,7 +54,15 @@ export function useTripMutations() {
       await queryClient.cancelQueries({ queryKey: TRIPS_KEY });
       const prev = queryClient.getQueryData<Trip[]>(TRIPS_KEY);
       const tempId = `temp-${Date.now()}`;
-      const tempTrip: Trip = { id: tempId, ...vars, items: [] };
+      // The placeholder owner is never displayed: the participants sheet needs a saved trip.
+      const tempTrip: Trip = {
+        id: tempId,
+        ...vars,
+        items: [],
+        isOwner: true,
+        owner: { id: "", name: null, email: "" },
+        members: [],
+      };
       queryClient.setQueryData<Trip[]>(TRIPS_KEY, (old = []) => [
         tempTrip,
         ...old,
@@ -110,7 +118,7 @@ export function useTripMutations() {
                   // Shown in its category group right away, not in "Other" until the refetch
                   category:
                     queryClient
-                      .getQueryData<Category[]>(["categories"])
+                      .getQueryData<Category[]>(["categories", vars.tripId])
                       ?.find((c) => c.id === vars.categoryId) ?? null,
                 },
               ],
@@ -197,7 +205,7 @@ export function useTripMutations() {
                       ...(categoryId !== undefined && {
                         category:
                           queryClient
-                            .getQueryData<Category[]>(["categories"])
+                            .getQueryData<Category[]>(["categories", tripId])
                             ?.find((c) => c.id === categoryId) ?? null,
                       }),
                     }
@@ -209,8 +217,56 @@ export function useTripMutations() {
     }),
   });
 
+  // No optimistic update: the link only exists once the server has stored its hash.
+  const createInviteMutation = useMutation({
+    mutationFn: (tripId: string) =>
+      sendJson<{ path: string; expiresAt: string }>(
+        `/api/trips/${encodeURIComponent(tripId)}/invites`,
+        "POST",
+      ),
+  });
+
+  const revokeInvitesMutation = useMutation({
+    mutationFn: (tripId: string) =>
+      sendJson(`/api/trips/${encodeURIComponent(tripId)}/invites`, "DELETE"),
+    meta: { errorNotice: "saveChange" },
+  });
+
+  const removeMemberMutation = useMutation({
+    mutationFn: ({ tripId, userId }: { tripId: string; userId: string }) =>
+      sendJson(
+        `/api/trips/${encodeURIComponent(tripId)}/members/${encodeURIComponent(userId)}`,
+        "DELETE",
+      ),
+    meta: { errorNotice: "saveChange" },
+    ...optimistic(TRIPS_KEY, (trips, { tripId, userId }) =>
+      trips.map((t) =>
+        t.id === tripId
+          ? { ...t, members: t.members.filter((m) => m.id !== userId) }
+          : t,
+      ),
+    ),
+  });
+
+  // The caller leaves the trip page first; the trip then drops out of the list.
+  const leaveTripMutation = useMutation({
+    mutationFn: (tripId: string) =>
+      sendJson(`/api/trips/${encodeURIComponent(tripId)}/membership`, "DELETE"),
+    meta: { errorNotice: "saveChange" },
+    onSuccess: (_data, tripId) => {
+      queryClient.setQueryData<Trip[]>(TRIPS_KEY, (old = []) =>
+        old.filter((t) => t.id !== tripId),
+      );
+      return queryClient.invalidateQueries({ queryKey: TRIPS_KEY });
+    },
+  });
+
   return {
     createTripMutation,
+    createInviteMutation,
+    revokeInvitesMutation,
+    removeMemberMutation,
+    leaveTripMutation,
     addItemMutation,
     togglePackedMutation,
     toggleBroughtBackMutation,

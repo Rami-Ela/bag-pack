@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getCurrentUserId } from "@/lib/auth/session";
 import { unauthorized } from "@/lib/auth/api";
+import { getTripAccess } from "@/lib/trips/access";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function PATCH(
@@ -45,17 +46,6 @@ export async function PATCH(
           { status: 400 },
         );
       }
-      if (
-        categoryId &&
-        !(await prisma.itemCategory.findFirst({
-          where: { id: categoryId, userId },
-        }))
-      ) {
-        return NextResponse.json(
-          { error: "Category not found" },
-          { status: 404 },
-        );
-      }
       data.categoryId = categoryId;
     }
 
@@ -66,11 +56,26 @@ export async function PATCH(
       );
     }
 
-    const item = await prisma.packingListItem.findFirst({
-      where: { id: itemId, tripId, trip: { userId } },
-    });
-    if (!item) {
+    // Item belongs to a trip the user can access.
+    const access = await getTripAccess(tripId, userId);
+    const item =
+      access &&
+      (await prisma.packingListItem.findFirst({ where: { id: itemId, tripId } }));
+    if (!access || !item) {
       return NextResponse.json({ error: "Item not found" }, { status: 404 });
+    }
+
+    // Items on a trip use its owner's categories, whoever edits them.
+    if (
+      data.categoryId &&
+      !(await prisma.itemCategory.findFirst({
+        where: { id: data.categoryId, userId: access.ownerId },
+      }))
+    ) {
+      return NextResponse.json(
+        { error: "Category not found" },
+        { status: 404 },
+      );
     }
 
     const updated = await prisma.packingListItem.update({
@@ -99,10 +104,11 @@ export async function DELETE(
 
     const { tripId, itemId } = await params;
 
-    const item = await prisma.packingListItem.findFirst({
-      where: { id: itemId, tripId, trip: { userId } },
-    });
-
+    // Item belongs to a trip the user can access.
+    const access = await getTripAccess(tripId, userId);
+    const item =
+      access &&
+      (await prisma.packingListItem.findFirst({ where: { id: itemId, tripId } }));
     if (!item) {
       return NextResponse.json({ error: "Item not found" }, { status: 404 });
     }

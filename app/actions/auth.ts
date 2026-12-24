@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { MIN_PASSWORD_LENGTH } from "@/lib/auth/password-rules";
 import { createDefaultTemplates } from "@/lib/templates/create-defaults";
+import { isInviteToken, joinTripByInvite } from "@/lib/trips/invites";
+import { tripPath } from "@/lib/trips/paths";
 import {
   createSession,
   deleteSession,
@@ -13,6 +15,16 @@ import {
 
 // Error codes are translated client-side (messages/fr.json > auth.errors).
 export type AuthFormState = { error?: string; success?: boolean } | undefined;
+
+// After authentication: into the shared trip when the form carried a valid invite, back to
+// its page (invalid-link message) when the invite died meanwhile, home otherwise. Only a
+// well-formed token is used, never a free URL, so there is no open redirect.
+async function redirectAfterAuth(formData: FormData, userId: string): Promise<never> {
+  const invite = formData.get("invite");
+  if (!isInviteToken(invite)) redirect("/");
+  const joined = await joinTripByInvite(invite, userId);
+  redirect(joined ? tripPath(joined.tripId) : `/join/${invite}`);
+}
 
 function readCredentials(formData: FormData) {
   return {
@@ -36,7 +48,7 @@ export async function login(
   }
 
   await createSession(user.id);
-  redirect("/");
+  return redirectAfterAuth(formData, user.id);
 }
 
 export async function signup(
@@ -58,7 +70,7 @@ export async function signup(
   await createDefaultTemplates(user.id);
 
   await createSession(user.id);
-  redirect("/");
+  return redirectAfterAuth(formData, user.id);
 }
 
 export async function logout(): Promise<void> {

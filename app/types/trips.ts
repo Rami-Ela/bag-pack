@@ -28,6 +28,12 @@ export interface Template {
   items: TemplateItem[];
 }
 
+export interface Participant {
+  id: string;
+  name: string | null;
+  email: string;
+}
+
 export interface Trip {
   id: string;
   name: string;
@@ -35,6 +41,9 @@ export interface Trip {
   startDate: string | null;
   endDate: string | null;
   items: Item[];
+  isOwner: boolean;
+  owner: Participant;
+  members: Participant[];
 }
 
 // Fields of an item that can be changed after creation; absent ones are left as they are.

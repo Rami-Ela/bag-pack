@@ -29,9 +29,16 @@ export function TripCard({ trip, isSelected }: Props) {
         onClick={markOpenedFromList}
         className="flex-1 text-left px-4 py-4"
       >
-        <p className={`font-semibold text-base ${isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-foreground'}`}>
-          {trip.name}
-        </p>
+        <div className="flex flex-wrap items-center gap-x-2">
+          <p className={`font-semibold text-base ${isSelected ? 'text-blue-700 dark:text-blue-300' : 'text-foreground'}`}>
+            {trip.name}
+          </p>
+          {(trip.members.length > 0 || !trip.isOwner) && (
+            <span className="shrink-0 rounded-full bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-950 dark:text-blue-300">
+              {t('shared')}
+            </span>
+          )}
+        </div>
         {trip.destination && (
           <p className="text-sm text-muted-foreground/70 mt-0.5">📍 {trip.destination}</p>
         )}
